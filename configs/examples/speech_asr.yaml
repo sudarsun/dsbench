@@ -1,0 +1,5 @@
+# Speech dataset (audio folder or HF); Whisper transcripts feed the text RAI metrics (toxicity, PII, language).
+run: {name: speech}
+dataset: {source: hf, uri: google/fleurs, name: hi_in, split: validation}
+task: {type: asr, languages_expected: [hi]}
+models: {asr: openai/whisper-large-v3-turbo}

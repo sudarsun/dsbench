@@ -1,0 +1,143 @@
+run:
+  name: dsbench-run
+  output_dir: ./runs
+  seed: 42
+  log_level: INFO
+  cache_dir: ~/.cache/dsbench
+  fail_fast: false
+dataset:
+  source: auto
+  uri: null
+  name: null
+  split: train
+  revision: null
+  format: auto
+  files: null
+  trust_remote_code: false
+  streaming: false
+  token_env: HF_TOKEN
+  read_options: {}
+  card_path: null
+  annotations: null
+sampling:
+  max_rows: 50000
+  strategy: random
+  stratify_by: null
+columns:
+  text: []
+  image: []
+  audio: []
+  label: null
+  target: null
+  protected: []
+  prompt: null
+  response: null
+  context: null
+  reference: null
+  messages: null
+  chosen: null
+  rejected: null
+  bbox: null
+  id: null
+  annotators: []
+  exclude: []
+task:
+  type: auto
+  languages_expected: []
+  max_seq_len: 4096
+  tokenizer: null
+metrics:
+  include:
+  - all
+  exclude: []
+  params: {}
+  profanity_lexicons:
+  - en
+  - hi
+  extra_lexicon_paths: []
+  image_demographic_probe: false
+models:
+  trust_remote_code: false
+  dtype: auto
+  embedding: BAAI/bge-m3
+  embedding_pooling: auto
+  toxicity: unitary/unbiased-toxic-roberta
+  toxicity_multilingual: textdetox/xlmr-large-toxicity-classifier
+  nli: MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7
+  sentiment: cardiffnlp/twitter-xlm-roberta-base-sentiment
+  perplexity_lm: Qwen/Qwen2.5-0.5B
+  ner: Davlan/xlm-roberta-base-ner-hrl
+  clip: openai/clip-vit-large-patch14
+  nsfw_image: Falconsai/nsfw_image_detection
+  safety_guard: null
+  asr: null
+  max_text_tokens: 512
+  offline_fallbacks: true
+gpu:
+  enabled: true
+  device_index: 0
+  memory_fraction: 0.95
+  auto_batch: true
+  target_memory_utilization: 0.85
+  batch_size_overrides: {}
+  allow_tf32: true
+  compile: false
+  monitor_interval_s: 0.5
+  cpu_workers: auto
+  prefetch_batches: 2
+  release_models_between_metrics: true
+judge:
+  enabled: false
+  provider: ollama
+  model: qwen2.5:14b-instruct
+  base_url: null
+  api_key_env: null
+  api_version: '2024-10-21'
+  temperature: 0.0
+  max_tokens: 600
+  samples: 150
+  concurrency: 8
+  votes: 1
+  timeout_s: 180
+  retries: 3
+  rubrics:
+  - all
+  cache: true
+scoring:
+  pillar_weights:
+    responsible_ai: 0.4
+    data_quality: 0.3
+    task_fitness: 0.3
+  dimension_weights: {}
+  method_weights:
+    objective: 1.0
+    model: 0.8
+    judge: 0.5
+  thresholds:
+    pass: 75
+    warn: 60
+  blocking:
+    toxicity: 50
+    privacy: 50
+    safety: 50
+report:
+  mode: both
+  formats:
+  - pdf
+  - html
+  organization: ''
+  author: dsbench
+  title: null
+  logo: null
+  llm:
+    enabled: false
+    provider: ollama
+    model: qwen2.5:14b-instruct
+    base_url: null
+    api_key_env: null
+    temperature: 0.2
+    max_tokens: 2500
+    timeout_s: 300
+    retries: 2
+  max_examples: 5
+  redact_examples: true

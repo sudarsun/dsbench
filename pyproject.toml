@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dsbench"
+version = "1.0.0"
+description = "Responsible-AI, data-quality and task-fitness benchmarking for ML / DL / GenAI / LLM training datasets"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = [
+  "numpy>=1.26", "pandas>=2.2", "pyarrow>=15", "pyyaml>=6", "jinja2>=3.1", "weasyprint>=62", "matplotlib>=3.8",
+  "scikit-learn>=1.4", "scipy>=1.11", "openpyxl>=3.1", "xlrd>=2.0", "pillow>=10", "httpx>=0.27", "rich>=13", "tqdm",
+  "datasketch>=1.6", "langdetect>=1.0.9", "textstat>=0.7", "better-profanity>=0.7", "nvidia-ml-py>=12",
+  "huggingface_hub>=0.24", "datasets>=2.19", "fsspec>=2024.2", "soundfile>=0.12", "pypdf>=4", "python-docx>=1.1",
+]
+
+[project.optional-dependencies]
+# torch is installed separately from the PyTorch CUDA index (see docs/SETUP.md)
+gpu = ["transformers>=4.45", "accelerate>=0.33", "sentencepiece", "protobuf", "tiktoken", "safetensors"]
+lang = ["lingua-language-detector>=2.0", "fasttext-numpy2-wheel"]
+audio = ["librosa>=0.10"]
+sources = ["aikosh", "kagglehub", "s3fs", "gcsfs", "fastavro", "py7zr"]
+pii = ["presidio-analyzer"]
+dev = ["pytest", "ruff"]
+all = ["dsbench[gpu,lang,audio,sources]"]
+
+[project.scripts]
+dsbench = "dsbench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["dsbench*"]
+
+[tool.setuptools.package-data]
+"dsbench.report" = ["templates/*"]
+
+[tool.ruff]
+line-length = 140

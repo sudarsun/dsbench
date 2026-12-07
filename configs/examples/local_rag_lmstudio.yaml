@@ -1,0 +1,7 @@
+# Local RAG / QA parquet; faithfulness via NLI; judge + narrative from LM Studio (OpenAI-compatible server on :1234).
+run: {name: rag-qa}
+dataset: {source: local, uri: ./data/rag_qa.parquet, card_path: ./data/README.md}
+columns: {prompt: question, response: answer, context: context}
+task: {type: qa}
+judge: {enabled: true, provider: lmstudio, model: qwen2.5-14b-instruct, base_url: "http://localhost:1234/v1"}
+report: {mode: both, llm: {enabled: true, provider: lmstudio, model: qwen2.5-14b-instruct, base_url: "http://localhost:1234/v1"}}

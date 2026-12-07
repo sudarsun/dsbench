@@ -1,0 +1,7 @@
+# Image classification folder inside a GitHub repo (class sub-directories) + CLIP-based safety.
+run: {name: gh-images}
+dataset: {source: github, uri: "gh:owner/repo@main:data/images"}
+task: {type: image_classification}
+models: {clip: openai/clip-vit-large-patch14, nsfw_image: Falconsai/nsfw_image_detection}
+metrics: {image_demographic_probe: false}
+gpu: {batch_size_overrides: {clip: 512}}

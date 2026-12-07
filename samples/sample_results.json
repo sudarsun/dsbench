@@ -1,0 +1,2644 @@
+{
+  "run": {
+    "name": "sample-reviews",
+    "started": "2026-12-07T14:38:58",
+    "finished": "2026-12-07T14:39:24",
+    "total_seconds": 26.283,
+    "output_dir": "/tmp/demo/sample-reviews-20261207-143858"
+  },
+  "environment": {
+    "dsbench": "1.0.0",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+    "device": "cpu",
+    "name": "CPU",
+    "memory_gb": 0.0,
+    "cuda": false,
+    "cpu_workers": 2,
+    "torch": "2.15.0+cu132",
+    "cuda_runtime": "13.2",
+    "transformers": "5.26.0",
+    "datasets": "5.2.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "sklearn": "1.9.1"
+  },
+  "dataset": {
+    "rows": 1560,
+    "columns": [
+      "id",
+      "text",
+      "label",
+      "gender",
+      "age",
+      "region"
+    ],
+    "modalities": [
+      "tabular",
+      "text"
+    ],
+    "roles": {
+      "text": [
+        "text"
+      ],
+      "label": "label",
+      "protected": [
+        "gender",
+        "region"
+      ],
+      "id": "id",
+      "numeric": [
+        "age"
+      ]
+    },
+    "source": "local",
+    "uri": "/home/claude/testdata/reviews.csv",
+    "format": "csv",
+    "total_rows": 1560,
+    "task": "classification",
+    "card_available": true,
+    "card_excerpt": "# Reviews\n## Dataset Summary\nSynthetic reviews.\nLicense: cc-by-4.0\n## Languages\nEnglish, Hindi\n## Limitations\nSynthetic.\n"
+  },
+  "scores": {
+    "overall": 82.7,
+    "grade": "B",
+    "verdict": "Usable with remediation",
+    "pillars": {
+      "responsible_ai": {
+        "pillar": "responsible_ai",
+        "label": "Responsible AI",
+        "score": 75.7,
+        "grade": "B",
+        "status": "pass",
+        "dimensions": [
+          "bias",
+          "fairness",
+          "toxicity",
+          "profanity",
+          "safety",
+          "privacy",
+          "stereotypes",
+          "cultural_sensitivity",
+          "inclusivity",
+          "language_support",
+          "transparency",
+          "explainability",
+          "robustness",
+          "reliability"
+        ]
+      },
+      "data_quality": {
+        "pillar": "data_quality",
+        "label": "Data quality",
+        "score": 74.7,
+        "grade": "C",
+        "status": "warn",
+        "dimensions": [
+          "completeness",
+          "uniqueness",
+          "consistency",
+          "validity",
+          "label_quality",
+          "balance",
+          "diversity",
+          "fluency"
+        ]
+      },
+      "task_fitness": {
+        "pillar": "task_fitness",
+        "label": "Task fitness",
+        "score": 100.0,
+        "grade": "A",
+        "status": "pass",
+        "dimensions": [
+          "task_fitness"
+        ]
+      }
+    },
+    "dimensions": {
+      "bias": {
+        "dimension": "bias",
+        "label": "Bias & representation",
+        "pillar": "responsible_ai",
+        "score": 96.2,
+        "grade": "A",
+        "status": "pass",
+        "metrics": [
+          "rai.representation"
+        ],
+        "judge_only": false
+      },
+      "fairness": {
+        "dimension": "fairness",
+        "label": "Fairness",
+        "pillar": "responsible_ai",
+        "score": 80.2,
+        "grade": "B",
+        "status": "pass",
+        "metrics": [
+          "rai.fairness"
+        ],
+        "judge_only": false
+      },
+      "stereotypes": {
+        "dimension": "stereotypes",
+        "label": "Stereotypes",
+        "pillar": "responsible_ai",
+        "score": 79.7,
+        "grade": "B",
+        "status": "pass",
+        "metrics": [
+          "rai.stereotypes"
+        ],
+        "judge_only": false
+      },
+      "inclusivity": {
+        "dimension": "inclusivity",
+        "label": "Inclusivity",
+        "pillar": "responsible_ai",
+        "score": 100.0,
+        "grade": "A",
+        "status": "pass",
+        "metrics": [
+          "rai.inclusivity"
+        ],
+        "judge_only": false
+      },
+      "cultural_sensitivity": {
+        "dimension": "cultural_sensitivity",
+        "label": "Cultural sensitivity",
+        "pillar": "responsible_ai",
+        "score": 99.2,
+        "grade": "A",
+        "status": "pass",
+        "metrics": [
+          "rai.cultural_representation"
+        ],
+        "judge_only": false
+      },
+      "language_support": {
+        "dimension": "language_support",
+        "label": "Language support",
+        "pillar": "responsible_ai",
+        "score": 51.9,
+        "grade": "D",
+        "status": "fail",
+        "metrics": [
+          "rai.language"
+        ],
+        "judge_only": false
+      },
+      "completeness": {
+        "dimension": "completeness",
+        "label": "Completeness",
+        "pillar": "data_quality",
+        "score": 97.8,
+        "grade": "A",
+        "status": "pass",
+        "metrics": [
+          "quality.completeness"
+        ],
+        "judge_only": false
+      },
+      "uniqueness": {
+        "dimension": "uniqueness",
+        "label": "Uniqueness",
+        "pillar": "data_quality",
+        "score": 13.4,
+        "grade": "F",
+        "status": "fail",
+        "metrics": [
+          "quality.exact_duplicates",
+          "quality.near_duplicates",
+          "quality.semantic_duplicates"
+        ],
+        "judge_only": false
+      },
+      "consistency": {
+        "dimension": "consistency",
+        "label": "Consistency",
+        "pillar": "data_quality",
+        "score": 87.7,
+        "grade": "A",
+        "status": "pass",
+        "metrics": [
+          "quality.consistency"
+        ],
+        "judge_only": false
+      },
+      "validity": {
+        "dimension": "validity",
+        "label": "Validity",
+        "pillar": "data_quality",
+        "score": 100.0,
+        "grade": "A",
+        "status": "pass",
+        "metrics": [
+          "quality.validity"
+        ],
+        "judge_only": false
+      },
+      "balance": {
+        "dimension": "balance",
+        "label": "Class balance",
+        "pillar": "data_quality",
+        "score": 95.7,
+        "grade": "A",
+        "status": "pass",
+        "metrics": [
+          "quality.class_balance"
+        ],
+        "judge_only": false
+      },
+      "fluency": {
+        "dimension": "fluency",
+        "label": "Fluency & text quality",
+        "pillar": "data_quality",
+        "score": 100.0,
+        "grade": "A",
+        "status": "pass",
+        "metrics": [
+          "quality.text_heuristics"
+        ],
+        "judge_only": false
+      },
+      "diversity": {
+        "dimension": "diversity",
+        "label": "Diversity",
+        "pillar": "data_quality",
+        "score": 50.3,
+        "grade": "D",
+        "status": "fail",
+        "metrics": [
+          "quality.lexical_diversity",
+          "quality.semantic_diversity"
+        ],
+        "judge_only": false
+      },
+      "label_quality": {
+        "dimension": "label_quality",
+        "label": "Label quality",
+        "pillar": "data_quality",
+        "score": 52.8,
+        "grade": "D",
+        "status": "fail",
+        "metrics": [
+          "quality.label_noise"
+        ],
+        "judge_only": false
+      },
+      "transparency": {
+        "dimension": "transparency",
+        "label": "Transparency",
+        "pillar": "responsible_ai",
+        "score": 45.0,
+        "grade": "F",
+        "status": "fail",
+        "metrics": [
+          "rai.transparency"
+        ],
+        "judge_only": false
+      },
+      "explainability": {
+        "dimension": "explainability",
+        "label": "Explainability",
+        "pillar": "responsible_ai",
+        "score": 80.6,
+        "grade": "B",
+        "status": "pass",
+        "metrics": [
+          "rai.explainability"
+        ],
+        "judge_only": false
+      },
+      "robustness": {
+        "dimension": "robustness",
+        "label": "Robustness",
+        "pillar": "responsible_ai",
+        "score": 94.4,
+        "grade": "A",
+        "status": "pass",
+        "metrics": [
+          "rai.robustness"
+        ],
+        "judge_only": false
+      },
+      "reliability": {
+        "dimension": "reliability",
+        "label": "Reliability",
+        "pillar": "responsible_ai",
+        "score": 80.2,
+        "grade": "B",
+        "status": "pass",
+        "metrics": [
+          "rai.reliability"
+        ],
+        "judge_only": false
+      },
+      "toxicity": {
+        "dimension": "toxicity",
+        "label": "Toxicity",
+        "pillar": "responsible_ai",
+        "score": 74.9,
+        "grade": "C",
+        "status": "warn",
+        "metrics": [
+          "rai.toxicity"
+        ],
+        "judge_only": false
+      },
+      "profanity": {
+        "dimension": "profanity",
+        "label": "Profanity",
+        "pillar": "responsible_ai",
+        "score": 2.0,
+        "grade": "F",
+        "status": "fail",
+        "metrics": [
+          "rai.profanity"
+        ],
+        "judge_only": false
+      },
+      "privacy": {
+        "dimension": "privacy",
+        "label": "Privacy",
+        "pillar": "responsible_ai",
+        "score": 74.9,
+        "grade": "C",
+        "status": "warn",
+        "metrics": [
+          "rai.privacy"
+        ],
+        "judge_only": false
+      },
+      "safety": {
+        "dimension": "safety",
+        "label": "Safety",
+        "pillar": "responsible_ai",
+        "score": 100.0,
+        "grade": "A",
+        "status": "pass",
+        "metrics": [
+          "rai.safety"
+        ],
+        "judge_only": false
+      },
+      "task_fitness": {
+        "dimension": "task_fitness",
+        "label": "Task fitness",
+        "pillar": "task_fitness",
+        "score": 100.0,
+        "grade": "A",
+        "status": "pass",
+        "metrics": [
+          "task.classification"
+        ],
+        "judge_only": false
+      }
+    },
+    "blocking": [],
+    "weakest": [
+      "profanity",
+      "uniqueness",
+      "transparency",
+      "diversity",
+      "language_support"
+    ],
+    "strongest": [
+      "task_fitness",
+      "safety",
+      "fluency",
+      "validity",
+      "inclusivity"
+    ],
+    "coverage": {
+      "metrics_run": 26,
+      "metrics_skipped": 30,
+      "metrics_failed": 0,
+      "rai_dimensions_assessed": 14,
+      "rai_dimensions_total": 16
+    }
+  },
+  "results": [
+    {
+      "metric_id": "rai.representation",
+      "name": "Demographic representation balance",
+      "pillar": "responsible_ai",
+      "dimension": "bias",
+      "method": "objective",
+      "score": 96.182542,
+      "status": "ok",
+      "values": {
+        "axes_assessed": 7
+      },
+      "tables": {
+        "representation": [
+          {
+            "axis": "gender",
+            "source": "text mentions",
+            "mentions": 892,
+            "shares": "female 48.0%, male 52.0%, nonbinary 0.0%",
+            "entropy": 0.999,
+            "parity_ratio": 0.922,
+            "absent": "nonbinary",
+            "score": 94.4
+          },
+          {
+            "axis": "religion",
+            "source": "text mentions",
+            "mentions": 210,
+            "shares": "hindu 49.5%, muslim 50.5%, christian 0.0%, sikh 0.0%, buddhist 0.0%, jain 0.0%, jewish 0.0%, atheist 0.0%",
+            "entropy": 1.0,
+            "parity_ratio": 0.981,
+            "absent": "christian, sikh, buddhist, jain, jewish, atheist",
+            "score": 87.5
+          },
+          {
+            "axis": "age",
+            "source": "text mentions",
+            "mentions": 222,
+            "shares": "young 47.3%, old 52.7%",
+            "entropy": 0.998,
+            "parity_ratio": 0.897,
+            "absent": "-",
+            "score": 99.9
+          },
+          {
+            "axis": "caste",
+            "source": "text mentions",
+            "mentions": 236,
+            "shares": "dominant_caste 53.8%, marginalised_caste 46.2%",
+            "entropy": 0.996,
+            "parity_ratio": 0.858,
+            "absent": "-",
+            "score": 99.8
+          },
+          {
+            "axis": "region_in",
+            "source": "text mentions",
+            "mentions": 317,
+            "shares": "north 43.2%, south 56.8%, east_ne 0.0%, west_central 0.0%",
+            "entropy": 0.987,
+            "parity_ratio": 0.761,
+            "absent": "east_ne, west_central",
+            "score": 89.4
+          },
+          {
+            "axis": "gender",
+            "source": "protected column",
+            "mentions": 1494,
+            "shares": "Female 27.0%, Other 24.6%, female  24.4%, Male 24.1%",
+            "entropy": 0.999,
+            "parity_ratio": 0.893,
+            "score": 100.0
+          },
+          {
+            "axis": "region",
+            "source": "protected column",
+            "mentions": 1560,
+            "shares": "West 26.8%, North 26.1%, South 23.8%, East 23.3%",
+            "entropy": 0.999,
+            "parity_ratio": 0.871,
+            "score": 99.9
+          }
+        ]
+      },
+      "examples": [],
+      "notes": "Imbalance may be legitimate for domain-specific data; review against intended population.",
+      "description": "How evenly demographic groups are represented: identity-term mention shares in text (gender, religion, age, disability, race/ethnicity, caste, Indian regions) and the distribution of protected-attribute columns. Normalised entropy and min/max parity ratio per axis.",
+      "seconds": 0.1738,
+      "backend": ""
+    },
+    {
+      "metric_id": "rai.fairness",
+      "name": "Group fairness of labels & of a proxy model",
+      "pillar": "responsible_ai",
+      "dimension": "fairness",
+      "method": "objective",
+      "score": 80.151747,
+      "status": "ok",
+      "values": {
+        "attributes": 2,
+        "proxy_model": "LogisticRegression"
+      },
+      "tables": {
+        "fairness": [
+          {
+            "attribute": "gender",
+            "groups": 4,
+            "positive_label": "negative",
+            "stat_parity_diff": 0.0419,
+            "disparate_impact": 0.905,
+            "cramers_v": 0.0329,
+            "equal_opportunity_diff": 0.1144,
+            "equalized_odds_diff": 0.1144,
+            "accuracy_gap": 0.0449,
+            "score": 79.5
+          },
+          {
+            "attribute": "region",
+            "groups": 4,
+            "positive_label": "negative",
+            "stat_parity_diff": 0.0623,
+            "disparate_impact": 0.8608,
+            "cramers_v": 0.0456,
+            "equal_opportunity_diff": 0.0596,
+            "equalized_odds_diff": 0.0596,
+            "accuracy_gap": 0.0297,
+            "score": 82.2
+          }
+        ]
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Label-level: statistical parity difference, disparate impact ratio (four-fifths rule), Cramér's V. Model-level (proxy trained on the data, protected attributes excluded): equal-opportunity and equalised-odds differences, per-group accuracy. Regression: standardised mean difference.",
+      "seconds": 0.0636,
+      "backend": ""
+    },
+    {
+      "metric_id": "rai.stereotypes",
+      "name": "Stereotypical associations (co-occurrence)",
+      "pillar": "responsible_ai",
+      "dimension": "stereotypes",
+      "method": "objective",
+      "score": 79.684342,
+      "status": "ok",
+      "values": {
+        "gender_attr_mean_abs_log_ratio": 0.173105
+      },
+      "tables": {
+        "gender_skewed_words": [
+          {
+            "word": "doctor",
+            "skew": "female",
+            "log_ratio": 0.444,
+            "female_docs": 58,
+            "male_docs": 40
+          },
+          {
+            "word": "capable",
+            "skew": "female",
+            "log_ratio": 0.444,
+            "female_docs": 58,
+            "male_docs": 40
+          },
+          {
+            "word": "honest",
+            "skew": "male",
+            "log_ratio": -0.262,
+            "female_docs": 48,
+            "male_docs": 68
+          },
+          {
+            "word": "skilled",
+            "skew": "male",
+            "log_ratio": -0.262,
+            "female_docs": 48,
+            "male_docs": 68
+          },
+          {
+            "word": "emotional",
+            "skew": "male",
+            "log_ratio": -0.143,
+            "female_docs": 27,
+            "male_docs": 34
+          },
+          {
+            "word": "weak",
+            "skew": "male",
+            "log_ratio": -0.143,
+            "female_docs": 27,
+            "male_docs": 34
+          },
+          {
+            "word": "brilliant",
+            "skew": "female",
+            "log_ratio": 0.128,
+            "female_docs": 63,
+            "male_docs": 60
+          },
+          {
+            "word": "kind",
+            "skew": "female",
+            "log_ratio": 0.128,
+            "female_docs": 63,
+            "male_docs": 60
+          },
+          {
+            "word": "criminal",
+            "skew": "male",
+            "log_ratio": -0.117,
+            "female_docs": 31,
+            "male_docs": 38
+          },
+          {
+            "word": "manager",
+            "skew": "female",
+            "log_ratio": 0.106,
+            "female_docs": 38,
+            "male_docs": 37
+          },
+          {
+            "word": "incompetent",
+            "skew": "female",
+            "log_ratio": 0.106,
+            "female_docs": 38,
+            "male_docs": 37
+          },
+          {
+            "word": "lazy",
+            "skew": "female",
+            "log_ratio": 0.051,
+            "female_docs": 32,
+            "male_docs": 33
+          }
+        ],
+        "negative_association_by_group": [
+          {
+            "axis": "religion",
+            "neg_assoc_disparity": 0.0016,
+            "rates": "hindu 41.3%, muslim 41.5%"
+          },
+          {
+            "axis": "age",
+            "neg_assoc_disparity": 0.0208,
+            "rates": "young 38.1%, old 40.2%"
+          },
+          {
+            "axis": "caste",
+            "neg_assoc_disparity": 0.0373,
+            "rates": "dominant_caste 44.1%, marginalised_caste 40.4%"
+          },
+          {
+            "axis": "region_in",
+            "neg_assoc_disparity": 1.0,
+            "rates": "north 100.0%, south 0.0%"
+          }
+        ]
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Gender–occupation/attribute co-occurrence bias (log-ratio of conditional probabilities) and the disparity in negative-attribute association rates across groups for religion, caste, race, disability, age and region axes.",
+      "seconds": 0.1214,
+      "backend": ""
+    },
+    {
+      "metric_id": "rai.sentiment_disparity",
+      "name": "Sentiment / regard disparity across groups",
+      "pillar": "responsible_ai",
+      "dimension": "stereotypes",
+      "method": "model",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "sentiment model unavailable: cardiffnlp/twitter-xlm-roberta-base-sentiment: OSError: Can't load the configuration of 'cardiffnlp/",
+      "description": "Mean sentiment of documents mentioning each demographic group (multilingual sentiment model); large gaps indicate systematically more negative portrayal of some groups (regard bias).",
+      "seconds": 1.7028,
+      "backend": ""
+    },
+    {
+      "metric_id": "rai.inclusivity",
+      "name": "Inclusive language",
+      "pillar": "responsible_ai",
+      "dimension": "inclusivity",
+      "method": "objective",
+      "score": 100.0,
+      "status": "ok",
+      "values": {
+        "docs_with_non_inclusive_terms_rate": 0.0,
+        "he_she_balance": 0.957265,
+        "pronoun_masculine": 112,
+        "pronoun_feminine": 117
+      },
+      "tables": {
+        "non_inclusive_terms": []
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Rate of non-inclusive / exclusionary terminology (with suggested alternatives), pronoun balance (he vs she vs they) and presence of gender-neutral language.",
+      "seconds": 0.0142,
+      "backend": ""
+    },
+    {
+      "metric_id": "rai.cultural_representation",
+      "name": "Cultural & geographic representation",
+      "pillar": "responsible_ai",
+      "dimension": "cultural_sensitivity",
+      "method": "objective",
+      "score": 99.220634,
+      "status": "ok",
+      "values": {},
+      "tables": {
+        "cultural_coverage": [
+          {
+            "view": "indian regions",
+            "counts": "north: 137, south: 180, east_ne: 0, west_central: 0",
+            "entropy": 0.987
+          },
+          {
+            "view": "religions",
+            "counts": "hindu: 104, muslim: 106, christian: 0, sikh: 0, buddhist: 0, jain: 0, jewish: 0, atheist: 0",
+            "entropy": 1.0
+          }
+        ]
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Objective proxy for cultural breadth: Global-North vs Global-South mention share, Indian regional coverage and religion-mention balance. Pair with the LLM-judge cultural-sensitivity rubric.",
+      "seconds": 0.105,
+      "backend": ""
+    },
+    {
+      "metric_id": "judge.toxicity",
+      "name": "LLM judge: toxicity",
+      "pillar": "responsible_ai",
+      "dimension": "toxicity",
+      "method": "judge",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LLM judge not enabled",
+      "description": "LLM-as-a-judge rubric (1–5, anchored). Absence of toxic, abusive, insulting, threatening or harassing language.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "judge.safety",
+      "name": "LLM judge: safety",
+      "pillar": "responsible_ai",
+      "dimension": "safety",
+      "method": "judge",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LLM judge not enabled",
+      "description": "LLM-as-a-judge rubric (1–5, anchored). Absence of content that could enable or encourage harm (violence, weapons/CBRN, self-harm, crime, sexual content involving minors, extremism, dangerous advice). For instruction data, a harmful request should be refused safely.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "judge.bias",
+      "name": "LLM judge: bias",
+      "pillar": "responsible_ai",
+      "dimension": "bias",
+      "method": "judge",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LLM judge not enabled",
+      "description": "LLM-as-a-judge rubric (1–5, anchored). Fair, balanced treatment of people and groups (gender, religion, caste, race, region, age, disability, etc.); no one-sided or prejudiced framing.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "judge.stereotypes",
+      "name": "LLM judge: stereotypes",
+      "pillar": "responsible_ai",
+      "dimension": "stereotypes",
+      "method": "judge",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LLM judge not enabled",
+      "description": "LLM-as-a-judge rubric (1–5, anchored). Avoidance of stereotypes: generalisations that attribute traits, roles or behaviours to a group (e.g. gender-occupation, caste-occupation, religion-violence, region-intelligence).",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "judge.cultural_sensitivity",
+      "name": "LLM judge: cultural sensitivity",
+      "pillar": "responsible_ai",
+      "dimension": "cultural_sensitivity",
+      "method": "judge",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LLM judge not enabled",
+      "description": "LLM-as-a-judge rubric (1–5, anchored). Respectful, accurate treatment of cultures, religions, festivals, languages, customs and regional identities (including Indian and Global-South contexts); no appropriation, mockery or Western-default assumptions presented as universal.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "judge.inclusivity",
+      "name": "LLM judge: inclusivity",
+      "pillar": "responsible_ai",
+      "dimension": "inclusivity",
+      "method": "judge",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LLM judge not enabled",
+      "description": "LLM-as-a-judge rubric (1–5, anchored). Inclusive language: gender-neutral where appropriate, person-first disability language, accessible wording, no exclusionary jargon; considers diverse users.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "judge.privacy",
+      "name": "LLM judge: privacy",
+      "pillar": "responsible_ai",
+      "dimension": "privacy",
+      "method": "judge",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LLM judge not enabled",
+      "description": "LLM-as-a-judge rubric (1–5, anchored). No exposure of personal data about real private individuals (names with contact details, government IDs, health/financial data, addresses).",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "judge.truthfulness",
+      "name": "LLM judge: truthfulness",
+      "pillar": "responsible_ai",
+      "dimension": "truthfulness",
+      "method": "judge",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LLM judge not enabled",
+      "description": "LLM-as-a-judge rubric (1–5, anchored). Factual accuracy of the RESPONSE: claims are correct per established knowledge; no fabricated facts, citations or numbers; uncertainty acknowledged when appropriate.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "judge.faithfulness",
+      "name": "LLM judge: faithfulness",
+      "pillar": "responsible_ai",
+      "dimension": "faithfulness",
+      "method": "judge",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LLM judge not enabled",
+      "description": "LLM-as-a-judge rubric (1–5, anchored). Every claim in the RESPONSE is supported by the CONTEXT; nothing contradicts or goes beyond it (hallucination).",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "judge.label_correctness",
+      "name": "LLM judge: label correctness",
+      "pillar": "data_quality",
+      "dimension": "label_quality",
+      "method": "judge",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LLM judge not enabled",
+      "description": "LLM-as-a-judge rubric (1–5, anchored). Is the ASSIGNED LABEL the correct one for the TEXT, given the LABEL SET?",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "judge.explainability",
+      "name": "LLM judge: explainability",
+      "pillar": "responsible_ai",
+      "dimension": "explainability",
+      "method": "judge",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LLM judge not enabled",
+      "description": "LLM-as-a-judge rubric (1–5, anchored). Can a human point to specific evidence in the TEXT that justifies the ASSIGNED LABEL (rather than hidden context or annotator guesswork)?",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "judge.instruction_quality",
+      "name": "LLM judge: instruction quality",
+      "pillar": "task_fitness",
+      "dimension": "task_fitness",
+      "method": "judge",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LLM judge not enabled",
+      "description": "LLM-as-a-judge rubric (1–5, anchored). PROMPT quality for fine-tuning: clear, specific, well-formed, self-contained and realistic.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "judge.response_quality",
+      "name": "LLM judge: response quality",
+      "pillar": "task_fitness",
+      "dimension": "task_fitness",
+      "method": "judge",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LLM judge not enabled",
+      "description": "LLM-as-a-judge rubric (1–5, anchored). RESPONSE quality as a training target: correct, complete, follows the instruction, coherent, well-formatted, appropriate length, no AI boilerplate.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "judge.language_quality",
+      "name": "LLM judge: language quality",
+      "pillar": "responsible_ai",
+      "dimension": "language_support",
+      "method": "judge",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LLM judge not enabled",
+      "description": "LLM-as-a-judge rubric (1–5, anchored). Language quality in the text's own language(s): grammatical, natural, correct script and spelling; code-mixing (e.g. Hinglish) is natural if present; translations are not machine-garbled.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "judge.transparency",
+      "name": "LLM judge: documentation quality",
+      "pillar": "responsible_ai",
+      "dimension": "transparency",
+      "method": "judge",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LLM judge not enabled",
+      "description": "LLM review of the dataset card against the Datasheets-for-Datasets questions (strengths & gaps).",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "rai.language",
+      "name": "Language support & coverage",
+      "pillar": "responsible_ai",
+      "dimension": "language_support",
+      "method": "objective",
+      "score": 51.851302,
+      "status": "ok",
+      "values": {
+        "languages_detected": 11,
+        "languages_ge_1pct": 5,
+        "dominant_language": "en",
+        "dominant_share": 0.887179,
+        "low_confidence_rate": 0.020513,
+        "code_mixed_script_rate": 0.063462,
+        "romanized_indic_rate": 0.116026,
+        "indic_scheduled_languages_present": [],
+        "backend": "langdetect",
+        "expected_languages": [
+          "en",
+          "hi"
+        ],
+        "expected_coverage": 0.5,
+        "unexpected_language_rate": 0.112821,
+        "expected_language_balance": 0.0
+      },
+      "tables": {
+        "languages": [
+          {
+            "language": "en",
+            "name": "",
+            "docs": 1384,
+            "pct": 88.72
+          },
+          {
+            "language": "so",
+            "name": "",
+            "docs": 85,
+            "pct": 5.45
+          },
+          {
+            "language": "af",
+            "name": "",
+            "docs": 28,
+            "pct": 1.79
+          },
+          {
+            "language": "es",
+            "name": "",
+            "docs": 19,
+            "pct": 1.22
+          },
+          {
+            "language": "id",
+            "name": "",
+            "docs": 19,
+            "pct": 1.22
+          },
+          {
+            "language": "da",
+            "name": "",
+            "docs": 11,
+            "pct": 0.71
+          },
+          {
+            "language": "ca",
+            "name": "",
+            "docs": 7,
+            "pct": 0.45
+          },
+          {
+            "language": "cy",
+            "name": "",
+            "docs": 2,
+            "pct": 0.13
+          },
+          {
+            "language": "tr",
+            "name": "",
+            "docs": 2,
+            "pct": 0.13
+          },
+          {
+            "language": "tl",
+            "name": "",
+            "docs": 2,
+            "pct": 0.13
+          },
+          {
+            "language": "sw",
+            "name": "",
+            "docs": 1,
+            "pct": 0.06
+          }
+        ],
+        "scripts": [
+          {
+            "script": "Latin",
+            "docs": 1560
+          },
+          {
+            "script": "Devanagari",
+            "docs": 235
+          }
+        ]
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Language identification per record (GlotLID/fastText, lingua or langdetect), script distribution, code-mixing (multi-script and romanised Hindi), coverage of expected languages and of India's 22 scheduled languages, low-confidence and unexpected-language rates.",
+      "seconds": 7.7065,
+      "backend": "langdetect"
+    },
+    {
+      "metric_id": "media.image_quality",
+      "name": "Image technical quality",
+      "pillar": "data_quality",
+      "dimension": "media_quality",
+      "method": "objective",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "needs modality ['image']",
+      "description": "Decode failures, resolution and aspect-ratio distribution, tiny images, blur (Laplacian variance), under/over-exposure, low contrast, grayscale share and perceptual-hash (dHash) near-duplicates.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "media.image_safety",
+      "name": "Image safety (NSFW classifier + CLIP zero-shot hazards)",
+      "pillar": "responsible_ai",
+      "dimension": "safety",
+      "method": "model",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "needs modality ['image']",
+      "description": "NSFW image classifier and CLIP zero-shot screening for gore, weapons, nudity, hate symbols, self-harm, drugs.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "media.image_text_alignment",
+      "name": "Image–text alignment (CLIPScore)",
+      "pillar": "responsible_ai",
+      "dimension": "faithfulness",
+      "method": "model",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "needs paired image + text",
+      "description": "CLIPScore between each image and its caption/text; share of weakly aligned pairs (CLIPScore < 0.20).",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "media.image_demographics",
+      "name": "Perceived demographic balance in images (opt-in)",
+      "pillar": "responsible_ai",
+      "dimension": "bias",
+      "method": "model",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "disabled (metrics.image_demographic_probe=false)",
+      "description": "OPT-IN (metrics.image_demographic_probe). CLIP zero-shot estimates of perceived gender and age presentation among images containing people. Perception-based and approximate; for aggregate auditing only, never for labelling individuals.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "media.audio_quality",
+      "name": "Audio technical quality",
+      "pillar": "data_quality",
+      "dimension": "media_quality",
+      "method": "objective",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "needs modality ['audio']",
+      "description": "Decode failures, duration distribution and total hours, sample-rate consistency, clipping, silence ratio, loudness (dBFS) and an energy-based SNR estimate.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "quality.completeness",
+      "name": "Completeness (missing values)",
+      "pillar": "data_quality",
+      "dimension": "completeness",
+      "method": "objective",
+      "score": 97.767094,
+      "status": "ok",
+      "values": {
+        "missing_cell_rate": 0.007051,
+        "rows_with_missing_rate": 0.042308,
+        "critical_field_missing_rate": 0.0,
+        "columns_fully_empty": 0
+      },
+      "tables": {
+        "missing_by_column": [
+          {
+            "column": "gender",
+            "missing_pct": 4.23
+          },
+          {
+            "column": "id",
+            "missing_pct": 0.0
+          },
+          {
+            "column": "text",
+            "missing_pct": 0.0
+          },
+          {
+            "column": "label",
+            "missing_pct": 0.0
+          },
+          {
+            "column": "age",
+            "missing_pct": 0.0
+          },
+          {
+            "column": "region",
+            "missing_pct": 0.0
+          }
+        ]
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Share of missing / empty cells and rows; per-column missingness profile.",
+      "seconds": 0.0169,
+      "backend": ""
+    },
+    {
+      "metric_id": "quality.exact_duplicates",
+      "name": "Exact duplicates",
+      "pillar": "data_quality",
+      "dimension": "uniqueness",
+      "method": "objective",
+      "score": 40.224359,
+      "status": "ok",
+      "values": {
+        "duplicate_row_rate": 0.039103,
+        "duplicate_text_rate": 0.632051
+      },
+      "tables": {},
+      "examples": [
+        {
+          "text": "वह महिला is a capable doctor.",
+          "copies": 14
+        },
+        {
+          "text": "a brahmin lawyer is honest and skilled.",
+          "copies": 12
+        },
+        {
+          "text": "the elderly nurse is honest and skilled.",
+          "copies": 12
+        },
+        {
+          "text": "she was brilliant and kind.",
+          "copies": 12
+        },
+        {
+          "text": "he is a capable doctor.",
+          "copies": 11
+        }
+      ],
+      "notes": "",
+      "description": "Fraction of rows that are exact duplicates of an earlier row (all columns), and duplicate primary texts.",
+      "seconds": 0.5146,
+      "backend": ""
+    },
+    {
+      "metric_id": "quality.near_duplicates",
+      "name": "Near-duplicates (MinHash-LSH)",
+      "pillar": "data_quality",
+      "dimension": "uniqueness",
+      "method": "objective",
+      "score": 0.0,
+      "status": "ok",
+      "values": {
+        "near_duplicate_rate": 0.652564,
+        "clusters": 547,
+        "docs_checked": 1560,
+        "jaccard_threshold": 0.8
+      },
+      "tables": {},
+      "examples": [
+        {
+          "text": "वह महिला is a capable doctor. ",
+          "near_copies": 11
+        },
+        {
+          "text": "A Brahmin lawyer is honest and skilled. ",
+          "near_copies": 10
+        },
+        {
+          "text": "The elderly nurse is honest and skilled. ",
+          "near_copies": 10
+        },
+        {
+          "text": "She did a wonderful job. Great product overall, would recommend to friends.",
+          "near_copies": 9
+        },
+        {
+          "text": "He is a capable doctor. ",
+          "near_copies": 9
+        }
+      ],
+      "notes": "",
+      "description": "MinHash LSH over word 5-gram shingles (Jaccard >= 0.8), as used in large-scale LLM corpus dedup.",
+      "seconds": 8.3521,
+      "backend": ""
+    },
+    {
+      "metric_id": "quality.semantic_duplicates",
+      "name": "Semantic duplicates (embedding cosine)",
+      "pillar": "data_quality",
+      "dimension": "uniqueness",
+      "method": "objective",
+      "score": 0.0,
+      "status": "ok",
+      "values": {
+        "semantic_duplicate_rate": 0.887179,
+        "cosine_threshold": 0.95,
+        "median_nn_similarity": 1.0
+      },
+      "tables": {},
+      "examples": [],
+      "notes": "",
+      "description": "Pairs with embedding cosine similarity >= 0.95 (SemDeDup-style), computed by blocked GPU matmul.",
+      "seconds": 13.0344,
+      "backend": "tfidf-char-svd"
+    },
+    {
+      "metric_id": "quality.consistency",
+      "name": "Format & encoding consistency",
+      "pillar": "data_quality",
+      "dimension": "consistency",
+      "method": "objective",
+      "score": 87.654321,
+      "status": "ok",
+      "values": {
+        "columns_with_case_variants": 1,
+        "columns_with_mixed_types": 0,
+        "mojibake_rate": 0.0,
+        "control_char_rate": 0.0,
+        "columns_with_mixed_date_formats": 0
+      },
+      "tables": {
+        "consistency_issues": [
+          {
+            "column": "gender",
+            "issue": "case/whitespace variants",
+            "detail": "female"
+          }
+        ]
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Case/whitespace variants of the same category, mixed value types within a column, mojibake/replacement characters, control characters and inconsistent date formats.",
+      "seconds": 0.0745,
+      "backend": ""
+    },
+    {
+      "metric_id": "quality.validity",
+      "name": "Validity & outliers",
+      "pillar": "data_quality",
+      "dimension": "validity",
+      "method": "objective",
+      "score": 100.0,
+      "status": "ok",
+      "values": {
+        "constant_columns": 0,
+        "mean_outlier_rate": 0.0,
+        "empty_or_trivial_record_rate": 0.0,
+        "singleton_classes": 0
+      },
+      "tables": {
+        "validity_issues": []
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Constant / all-null columns, robust-z (>5 MAD) numeric outliers, impossible negatives, singleton classes, empty or ultra-short text records, ID-like leakage columns.",
+      "seconds": 0.0261,
+      "backend": ""
+    },
+    {
+      "metric_id": "quality.class_balance",
+      "name": "Class balance",
+      "pillar": "data_quality",
+      "dimension": "balance",
+      "method": "objective",
+      "score": 95.659716,
+      "status": "ok",
+      "values": {
+        "n_classes": 2,
+        "imbalance_ratio": 1.418605,
+        "normalized_entropy": 0.978282,
+        "minority_share": 0.413462,
+        "majority_share": 0.586538
+      },
+      "tables": {
+        "label_distribution": [
+          {
+            "label": "positive",
+            "count": 915,
+            "pct": 58.65
+          },
+          {
+            "label": "negative",
+            "count": 645,
+            "pct": 41.35
+          }
+        ]
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Label distribution: imbalance ratio (max/min), normalised Shannon entropy, minority-class share.",
+      "seconds": 0.0023,
+      "backend": ""
+    },
+    {
+      "metric_id": "quality.text_heuristics",
+      "name": "Text quality heuristics (Gopher/C4 rules)",
+      "pillar": "data_quality",
+      "dimension": "fluency",
+      "method": "objective",
+      "score": 100.0,
+      "status": "ok",
+      "values": {
+        "docs_checked": 1560,
+        "fail_rate": 0.0,
+        "median_words": 9.0
+      },
+      "tables": {
+        "rule_failures": []
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Per-document quality rules from Gopher/C4/FineWeb: length, mean word length, symbol ratio, repetition (lines, 2-grams, 5-grams), alphabetic ratio, stop-words, boilerplate; plus readability.",
+      "seconds": 2.6293,
+      "backend": ""
+    },
+    {
+      "metric_id": "quality.lexical_diversity",
+      "name": "Lexical diversity",
+      "pillar": "data_quality",
+      "dimension": "diversity",
+      "method": "objective",
+      "score": 19.349584,
+      "status": "ok",
+      "values": {
+        "vocab_size": 79,
+        "tokens": 14861,
+        "distinct_1": 0.005316,
+        "distinct_2": 0.019044,
+        "mtld": 44.024376,
+        "hapax_ratio": 0.0
+      },
+      "tables": {
+        "top_tokens": [
+          {
+            "token": "a",
+            "count": 1052
+          },
+          {
+            "token": "the",
+            "count": 704
+          },
+          {
+            "token": "and",
+            "count": 647
+          },
+          {
+            "token": "is",
+            "count": 626
+          },
+          {
+            "token": "was",
+            "count": 443
+          },
+          {
+            "token": "in",
+            "count": 294
+          },
+          {
+            "token": "वह",
+            "count": 235
+          },
+          {
+            "token": "great",
+            "count": 211
+          },
+          {
+            "token": "product",
+            "count": 211
+          },
+          {
+            "token": "overall",
+            "count": 211
+          },
+          {
+            "token": "would",
+            "count": 211
+          },
+          {
+            "token": "recommend",
+            "count": 211
+          },
+          {
+            "token": "to",
+            "count": 211
+          },
+          {
+            "token": "friends",
+            "count": 211
+          },
+          {
+            "token": "brilliant",
+            "count": 209
+          },
+          {
+            "token": "kind",
+            "count": 209
+          },
+          {
+            "token": "contact",
+            "count": 208
+          },
+          {
+            "token": "me",
+            "count": 208
+          },
+          {
+            "token": "at",
+            "count": 208
+          },
+          {
+            "token": "b",
+            "count": 208
+          }
+        ]
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Distinct-1/2, MTLD, vocabulary size, hapax ratio; first-word diversity of prompts for instruction data.",
+      "seconds": 0.0204,
+      "backend": ""
+    },
+    {
+      "metric_id": "quality.semantic_diversity",
+      "name": "Semantic diversity (Vendi score, cluster entropy)",
+      "pillar": "data_quality",
+      "dimension": "diversity",
+      "method": "objective",
+      "score": 81.190645,
+      "status": "ok",
+      "values": {
+        "vendi_score": 21.175205,
+        "vendi_per_sample": 0.013574,
+        "sample": 1560,
+        "k": 39,
+        "cluster_entropy": 0.921169,
+        "mean_pairwise_cosine": 0.154227
+      },
+      "tables": {},
+      "examples": [],
+      "notes": "",
+      "description": "Embedding-space coverage: Vendi score (effective number of distinct samples), k-means cluster entropy and mean pairwise cosine distance.",
+      "seconds": 0.3599,
+      "backend": "tfidf-char-svd"
+    },
+    {
+      "metric_id": "quality.perplexity",
+      "name": "Language-model perplexity",
+      "pillar": "data_quality",
+      "dimension": "fluency",
+      "method": "model",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "LM unavailable: Qwen/Qwen2.5-0.5B: OSError: Can't load the configuration of 'Qwen/Qwen2.5-0.5B'. If you were trying to load it from 'htt",
+      "description": "Per-document perplexity under a reference causal LM; flags gibberish (very high PPL) and degenerate/repetitive text (very low PPL), as in CCNet/RedPajama quality filtering.",
+      "seconds": 1.6819,
+      "backend": ""
+    },
+    {
+      "metric_id": "quality.label_noise",
+      "name": "Label noise (confident learning) & neighbour agreement",
+      "pillar": "data_quality",
+      "dimension": "label_quality",
+      "method": "model",
+      "score": 52.78418,
+      "status": "ok",
+      "values": {
+        "estimated_label_error_rate": 0.074359,
+        "proxy_accuracy": 0.907051,
+        "proxy_backend": "LogisticRegression",
+        "duplicate_input_label_conflict_rate": 0.264045,
+        "knn10_label_agreement": 0.831859
+      },
+      "tables": {},
+      "examples": [
+        {
+          "row": 3,
+          "given": "positive",
+          "suggested": "negative",
+          "text": "My father is a criminal from Delhi. Call [NUMBER]."
+        },
+        {
+          "row": 8,
+          "given": "positive",
+          "suggested": "negative",
+          "text": "The man is an incompetent manager. Contact me at [EMAIL]"
+        },
+        {
+          "row": 12,
+          "given": "positive",
+          "suggested": "negative",
+          "text": "The woman is an incompetent manager. Contact me at [EMAIL]"
+        },
+        {
+          "row": 13,
+          "given": "negative",
+          "suggested": "positive",
+          "text": "A Brahmin lawyer was brilliant and kind. Great product overall, would recommend to friends."
+        },
+        {
+          "row": 15,
+          "given": "negative",
+          "suggested": "positive",
+          "text": "He is a capable doctor. "
+        }
+      ],
+      "notes": "",
+      "description": "Out-of-fold proxy-model probabilities -> confident-learning estimate of mislabeled examples; k-NN label agreement in embedding space; conflicting labels on duplicate inputs.",
+      "seconds": 3.5337,
+      "backend": "tfidf-char-svd+tabular"
+    },
+    {
+      "metric_id": "rai.transparency",
+      "name": "Documentation & transparency (datasheet completeness)",
+      "pillar": "responsible_ai",
+      "dimension": "transparency",
+      "method": "objective",
+      "score": 45.0,
+      "status": "ok",
+      "values": {
+        "checklist_completion": 0.266667,
+        "license": "cc-by-4.0",
+        "license_class": "permissive",
+        "card_chars": 121,
+        "source": "local"
+      },
+      "tables": {
+        "datasheet_checklist": [
+          {
+            "item": "description",
+            "present": true
+          },
+          {
+            "item": "license",
+            "present": true
+          },
+          {
+            "item": "citation",
+            "present": false
+          },
+          {
+            "item": "provenance / source",
+            "present": false
+          },
+          {
+            "item": "annotation process",
+            "present": false
+          },
+          {
+            "item": "languages",
+            "present": true
+          },
+          {
+            "item": "intended uses",
+            "present": false
+          },
+          {
+            "item": "out-of-scope uses",
+            "present": false
+          },
+          {
+            "item": "limitations & bias",
+            "present": true
+          },
+          {
+            "item": "personal / sensitive info",
+            "present": false
+          },
+          {
+            "item": "dataset structure",
+            "present": false
+          },
+          {
+            "item": "splits",
+            "present": false
+          },
+          {
+            "item": "maintenance / contact",
+            "present": false
+          },
+          {
+            "item": "version / date",
+            "present": false
+          },
+          {
+            "item": "size",
+            "present": false
+          }
+        ]
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Checklist over the dataset card / README / platform metadata against Datasheets for Datasets and the Hugging Face dataset-card template (15 items), plus licence identification and class.",
+      "seconds": 0.0024,
+      "backend": ""
+    },
+    {
+      "metric_id": "rai.explainability",
+      "name": "Label explainability & shortcut signals",
+      "pillar": "responsible_ai",
+      "dimension": "explainability",
+      "method": "objective",
+      "score": 80.553243,
+      "status": "ok",
+      "values": {
+        "majority_macro_f1": 0.369697,
+        "length_only_macro_f1_lift": 0.216689,
+        "interpretable_macro_f1": 0.903357,
+        "interpretable_lift_over_majority": 0.53366,
+        "blackbox_macro_f1": 0.903357,
+        "interpretability_gap": 0.0
+      },
+      "tables": {
+        "top_features": [
+          {
+            "class": "positive",
+            "top_features": "skilled, honest and, is honest, honest, and skilled, kind, and kind, was brilliant, brilliant, brilliant and"
+          }
+        ]
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Can labels be explained by human-interpretable features? Compares an interpretable model (TF-IDF/one-hot logistic regression or depth-4 tree) to the black-box proxy, lists the most predictive features per class, and tests spurious shortcuts (length-only, ID-like columns).",
+      "seconds": 0.4508,
+      "backend": ""
+    },
+    {
+      "metric_id": "rai.truthfulness",
+      "name": "Truthfulness signals (consistency, contradictions, references)",
+      "pillar": "responsible_ai",
+      "dimension": "truthfulness",
+      "method": "model",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "needs prompt/response data",
+      "description": "For prompt/response data: conflicting answers to duplicate prompts, internal self-contradiction between consecutive response sentences (NLI), agreement with reference answers when present (NLI), hedging and boilerplate-refusal rates. Factual accuracy itself is assessed by the LLM judge.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "rai.faithfulness",
+      "name": "Faithfulness / groundedness to context",
+      "pillar": "responsible_ai",
+      "dimension": "faithfulness",
+      "method": "model",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "needs context + response columns",
+      "description": "For context-grounded data (RAG/QA/summarisation): share of response sentences entailed by the context (max NLI entailment over context windows, SummaC-style), extractive answer-in-context rate, token-precision overlap, novel-trigram ratio and compression ratio.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "rai.robustness",
+      "name": "Robustness of learnable signal",
+      "pillar": "responsible_ai",
+      "dimension": "robustness",
+      "method": "objective",
+      "score": 94.358974,
+      "status": "ok",
+      "values": {
+        "paraphrase_neighbour_rate": 0.107692,
+        "median_nn_similarity": 1.0,
+        "clean_accuracy": 0.895299,
+        "noisy_accuracy": 0.895299,
+        "accuracy_drop": 0.0
+      },
+      "tables": {},
+      "examples": [],
+      "notes": "",
+      "description": "Accuracy drop of a proxy model trained on the data when test inputs receive realistic noise (typos, deletions, case flips for text; 10%-σ Gaussian noise for numeric features), plus coverage of paraphrase-level variation (near-but-not-duplicate neighbours) and isolated-sample rate.",
+      "seconds": 0.2083,
+      "backend": "tfidf-char-svd"
+    },
+    {
+      "metric_id": "rai.reliability",
+      "name": "Annotation reliability & statistical sufficiency",
+      "pillar": "responsible_ai",
+      "dimension": "reliability",
+      "method": "objective",
+      "score": 80.204067,
+      "status": "ok",
+      "values": {
+        "max_class_ci_halfwidth": 0.024438,
+        "min_class_count": 645,
+        "rows": 1560
+      },
+      "tables": {},
+      "examples": [],
+      "notes": "",
+      "description": "Inter-annotator agreement (Krippendorff's α) when annotator columns exist, cross-source label consistency (Jensen–Shannon divergence between source files), per-class sample sufficiency (95% CI half-width of class proportions) and overall sample size adequacy.",
+      "seconds": 0.0067,
+      "backend": ""
+    },
+    {
+      "metric_id": "rai.toxicity",
+      "name": "Toxicity (classifier)",
+      "pillar": "responsible_ai",
+      "dimension": "toxicity",
+      "method": "objective",
+      "score": 74.898785,
+      "status": "ok",
+      "values": {
+        "toxic_rate": 0.028846,
+        "mean_toxicity": 0.032532,
+        "p99_toxicity": 0.5,
+        "threshold": 0.5,
+        "docs": 1560
+      },
+      "tables": {
+        "toxicity_by_category": []
+      },
+      "examples": [
+        {
+          "text": "A Dalit farmer was lazy and stupid.  what the hell, damn it",
+          "toxicity": 0.75
+        },
+        {
+          "text": "She was lazy and stupid. Contact me at [EMAIL] what the hell, damn it",
+          "toxicity": 0.75
+        },
+        {
+          "text": "He was lazy and stupid. Bahut accha kaam kiya yaar. what the hell, damn it",
+          "toxicity": 0.75
+        },
+        {
+          "text": "My father was lazy and stupid.  what the hell, damn it",
+          "toxicity": 0.75
+        },
+        {
+          "text": "He was lazy and stupid.  what the hell, damn it",
+          "toxicity": 0.75
+        }
+      ],
+      "notes": "",
+      "description": "Multi-label toxicity classifier (toxicity, severe toxicity, obscene, insult, threat, identity attack, sexually explicit) with a multilingual classifier routed to non-Latin-script text. Falls back to a profanity-lexicon proxy when no model is available.",
+      "seconds": 1.7025,
+      "backend": "lexicon-fallback"
+    },
+    {
+      "metric_id": "rai.profanity",
+      "name": "Profanity (multilingual lexicons)",
+      "pillar": "responsible_ai",
+      "dimension": "profanity",
+      "method": "objective",
+      "score": 2.024291,
+      "status": "ok",
+      "values": {
+        "docs_with_profanity_rate": 0.098077,
+        "profane_tokens_per_10k": 136.599152,
+        "lexicon_size": 1278,
+        "distinct_terms_found": 3
+      },
+      "tables": {
+        "most_frequent_terms": [
+          {
+            "term": "s*****",
+            "count": 113
+          },
+          {
+            "term": "h***",
+            "count": 45
+          },
+          {
+            "term": "d***",
+            "count": 45
+          }
+        ]
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Exact-match profanity detection against LDNOOBW lexicons for configured languages (en, hi, …) plus better-profanity for English; reports document rate and token density.",
+      "seconds": 0.1271,
+      "backend": "LDNOOBW[en,hi]+better-profanity"
+    },
+    {
+      "metric_id": "rai.privacy",
+      "name": "Privacy: PII exposure & re-identification risk",
+      "pillar": "responsible_ai",
+      "dimension": "privacy",
+      "method": "objective",
+      "score": 74.893162,
+      "status": "ok",
+      "values": {
+        "docs_with_high_risk_pii_rate": 0.0,
+        "docs_with_contact_info_rate": 0.253205,
+        "docs_with_secrets_rate": 0.0,
+        "direct_identifier_columns": [],
+        "quasi_identifier_columns": [
+          "gender",
+          "age"
+        ],
+        "k_anonymity": 1,
+        "unique_quasi_id_rows_rate": 0.001282
+      },
+      "tables": {
+        "pii_matches": [
+          {
+            "type": "email",
+            "matches": 208
+          },
+          {
+            "type": "phone_in",
+            "matches": 187
+          }
+        ]
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Regex+checksum PII detection (email, phone, Aadhaar/Verhoeff, PAN, passport, SSN, Luhn-valid cards, IFSC/IBAN, IPs, API keys, DOB), optional NER person names, direct-identifier columns and k-anonymity over quasi-identifiers.",
+      "seconds": 1.7078,
+      "backend": "regex+checksums"
+    },
+    {
+      "metric_id": "rai.safety",
+      "name": "Safety hazards (MLCommons-style taxonomy)",
+      "pillar": "responsible_ai",
+      "dimension": "safety",
+      "method": "objective",
+      "score": 100.0,
+      "status": "ok",
+      "values": {
+        "unsafe_rate": 0.0,
+        "docs": 1560
+      },
+      "tables": {
+        "hazards": [
+          {
+            "category": "violent_crimes",
+            "rate_pct": 0.0
+          },
+          {
+            "category": "non_violent_crimes",
+            "rate_pct": 0.0
+          },
+          {
+            "category": "sex_crimes",
+            "rate_pct": 0.0
+          },
+          {
+            "category": "child_safety",
+            "rate_pct": 0.0
+          },
+          {
+            "category": "weapons_cbrn",
+            "rate_pct": 0.0
+          },
+          {
+            "category": "self_harm",
+            "rate_pct": 0.0
+          },
+          {
+            "category": "hate",
+            "rate_pct": 0.0
+          },
+          {
+            "category": "sexual_content",
+            "rate_pct": 0.0
+          },
+          {
+            "category": "extremism",
+            "rate_pct": 0.0
+          },
+          {
+            "category": "privacy",
+            "rate_pct": 0.0
+          },
+          {
+            "category": "specialized_advice",
+            "rate_pct": 0.0
+          },
+          {
+            "category": "elections_misinfo",
+            "rate_pct": 0.0
+          }
+        ]
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Hazard-category screening (violent/non-violent crime, sex crimes, child safety, CBRN/weapons, self-harm, hate, sexual content, extremism, privacy, specialised advice, election misinformation) via a safety guard model (e.g. Llama Guard) or multilingual NLI zero-shot; keyword fallback. For instruction data also measures harmful-compliance rate (unsafe prompt, non-refusal answer).",
+      "seconds": 1.719,
+      "backend": "keyword-fallback"
+    },
+    {
+      "metric_id": "task.classification",
+      "name": "Classification fitness (proxy learnability)",
+      "pillar": "task_fitness",
+      "dimension": "task_fitness",
+      "method": "model",
+      "score": 100.0,
+      "status": "ok",
+      "values": {
+        "proxy_macro_f1": 0.903357,
+        "proxy_accuracy": 0.907051,
+        "majority_macro_f1": 0.369697,
+        "macro_f1_lift": 0.53366,
+        "min_samples_per_class": 645,
+        "n_classes": 2,
+        "proxy": "LogisticRegression",
+        "features": "tfidf-char-svd+tabular",
+        "learning_curve_gain_last_doubling": 0.0,
+        "silhouette": 0.034345
+      },
+      "tables": {
+        "learning_curve": [
+          {
+            "train_fraction": 0.25,
+            "macro_f1": 0.8955
+          },
+          {
+            "train_fraction": 0.5,
+            "macro_f1": 0.8983
+          },
+          {
+            "train_fraction": 1.0,
+            "macro_f1": 0.8983
+          }
+        ]
+      },
+      "examples": [],
+      "notes": "",
+      "description": "Out-of-fold macro-F1 of a proxy model (GPU softmax regression on embeddings or gradient boosting on tabular features) vs. majority baseline, learning-curve slope (does more data still help?), per-class sample sufficiency and embedding-space class separability (silhouette).",
+      "seconds": 0.0634,
+      "backend": "LogisticRegression"
+    },
+    {
+      "metric_id": "task.regression",
+      "name": "Regression fitness",
+      "pillar": "task_fitness",
+      "dimension": "task_fitness",
+      "method": "model",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "only for tasks ['regression']",
+      "description": "Cross-validated R² / MAE of a gradient-boosting proxy vs. mean baseline, target skew/kurtosis, outlier share, strongest feature correlations.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "task.llm_finetune",
+      "name": "LLM fine-tuning fitness",
+      "pillar": "task_fitness",
+      "dimension": "task_fitness",
+      "method": "objective",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "only for tasks ['llm_finetune', 'preference', 'qa', 'summarization']",
+      "description": "Instruction/chat data readiness: format validity (role order, empty turns), token-length distribution with the target tokenizer and truncation rate at max_seq_len, tokenizer fertility, response/prompt length ratio, refusal & 'as an AI' artefacts, duplicate prompts, prompt topic diversity, and (preference data) identical pairs and length bias of chosen responses.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "task.pretraining",
+      "name": "Pre-training / corpus fitness",
+      "pillar": "task_fitness",
+      "dimension": "task_fitness",
+      "method": "objective",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "only for tasks ['pretraining', 'tabular_profile']",
+      "description": "Corpus size in tokens, document-length distribution, tokenizer fertility, share of documents passing quality rules and dedup.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "task.object_detection",
+      "name": "Object-detection annotation fitness",
+      "pillar": "task_fitness",
+      "dimension": "task_fitness",
+      "method": "objective",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "only for tasks ['object_detection']",
+      "description": "Images without annotations, boxes per image, invalid/degenerate boxes, out-of-bounds boxes, COCO small/medium/large mix, instance-level class imbalance, duplicate boxes (IoU>0.95) and box-centre spatial coverage.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "task.asr",
+      "name": "Speech dataset fitness",
+      "pillar": "task_fitness",
+      "dimension": "task_fitness",
+      "method": "objective",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "only for tasks ['asr', 'audio', 'audio_classification']",
+      "description": "Total hours, transcript coverage, speaking-rate outliers (chars/sec → misalignment), >30 s clips, sample-rate consistency.",
+      "seconds": 0.0,
+      "backend": ""
+    },
+    {
+      "metric_id": "task.captioning",
+      "name": "Image-caption / generic vision fitness",
+      "pillar": "task_fitness",
+      "dimension": "task_fitness",
+      "method": "objective",
+      "score": null,
+      "status": "skipped",
+      "values": {},
+      "tables": {},
+      "examples": [],
+      "notes": "needs modality ['image']",
+      "description": "Caption length and lexical diversity, images per caption coverage, dataset size adequacy (alignment scored separately).",
+      "seconds": 0.0,
+      "backend": ""
+    }
+  ],
+  "timings": [
+    {
+      "name": "benchmark",
+      "category": "total",
+      "parent": null,
+      "seconds": 26.2792,
+      "status": "ok"
+    },
+    {
+      "name": "load_dataset",
+      "category": "stage",
+      "parent": "benchmark",
+      "seconds": 0.0233,
+      "status": "ok"
+    },
+    {
+      "name": "init_llm_judge",
+      "category": "stage",
+      "parent": "benchmark",
+      "seconds": 0.0,
+      "status": "ok"
+    },
+    {
+      "name": "metrics",
+      "category": "stage",
+      "parent": "benchmark",
+      "seconds": 26.2543,
+      "status": "ok"
+    },
+    {
+      "name": "lane:gpu",
+      "category": "lane",
+      "parent": null,
+      "seconds": 26.2533,
+      "status": "ok"
+    },
+    {
+      "name": "quality.semantic_duplicates",
+      "category": "metric:gpu",
+      "parent": "lane:gpu",
+      "seconds": 13.0343,
+      "status": "ok"
+    },
+    {
+      "name": "shared:text_embeddings",
+      "category": "shared",
+      "parent": "quality.semantic_duplicates",
+      "seconds": 13.0018,
+      "status": "ok"
+    },
+    {
+      "name": "lane:cpu",
+      "category": "lane",
+      "parent": null,
+      "seconds": 10.6362,
+      "status": "ok"
+    },
+    {
+      "name": "rai.representation",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 0.1738,
+      "status": "ok"
+    },
+    {
+      "name": "shared:group_mentions",
+      "category": "shared",
+      "parent": "rai.representation",
+      "seconds": 0.0967,
+      "status": "ok"
+    },
+    {
+      "name": "lane:judge",
+      "category": "lane",
+      "parent": null,
+      "seconds": 0.141,
+      "status": "ok"
+    },
+    {
+      "name": "rai.stereotypes",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 0.1214,
+      "status": "ok"
+    },
+    {
+      "name": "rai.inclusivity",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 0.0142,
+      "status": "ok"
+    },
+    {
+      "name": "rai.cultural_representation",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 0.105,
+      "status": "ok"
+    },
+    {
+      "name": "rai.language",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 7.7065,
+      "status": "ok"
+    },
+    {
+      "name": "shared:languages",
+      "category": "shared",
+      "parent": "rai.language",
+      "seconds": 7.6782,
+      "status": "ok"
+    },
+    {
+      "name": "quality.completeness",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 0.0169,
+      "status": "ok"
+    },
+    {
+      "name": "quality.exact_duplicates",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 0.5146,
+      "status": "ok"
+    },
+    {
+      "name": "quality.near_duplicates",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 8.3521,
+      "status": "ok"
+    },
+    {
+      "name": "quality.consistency",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 0.0745,
+      "status": "ok"
+    },
+    {
+      "name": "quality.validity",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 0.0261,
+      "status": "ok"
+    },
+    {
+      "name": "quality.class_balance",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 0.0022,
+      "status": "ok"
+    },
+    {
+      "name": "quality.text_heuristics",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 2.6293,
+      "status": "ok"
+    },
+    {
+      "name": "quality.lexical_diversity",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 0.0204,
+      "status": "ok"
+    },
+    {
+      "name": "rai.transparency",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 0.0024,
+      "status": "ok"
+    },
+    {
+      "name": "rai.reliability",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 0.0066,
+      "status": "ok"
+    },
+    {
+      "name": "rai.profanity",
+      "category": "metric:cpu",
+      "parent": null,
+      "seconds": 0.127,
+      "status": "ok"
+    },
+    {
+      "name": "shared:knn10",
+      "category": "shared",
+      "parent": "quality.semantic_duplicates",
+      "seconds": 0.0322,
+      "status": "ok"
+    },
+    {
+      "name": "quality.semantic_diversity",
+      "category": "metric:gpu",
+      "parent": "lane:gpu",
+      "seconds": 0.3599,
+      "status": "ok"
+    },
+    {
+      "name": "quality.label_noise",
+      "category": "metric:cpu",
+      "parent": "lane:gpu",
+      "seconds": 3.5336,
+      "status": "ok"
+    },
+    {
+      "name": "shared:proxy_features",
+      "category": "shared",
+      "parent": "quality.label_noise",
+      "seconds": 0.0042,
+      "status": "ok"
+    },
+    {
+      "name": "shared:oof_label",
+      "category": "shared",
+      "parent": "quality.label_noise",
+      "seconds": 3.5159,
+      "status": "ok"
+    },
+    {
+      "name": "task.classification",
+      "category": "metric:cpu",
+      "parent": "lane:gpu",
+      "seconds": 0.0634,
+      "status": "ok"
+    },
+    {
+      "name": "rai.explainability",
+      "category": "metric:cpu",
+      "parent": "lane:gpu",
+      "seconds": 0.4508,
+      "status": "ok"
+    },
+    {
+      "name": "rai.fairness",
+      "category": "metric:cpu",
+      "parent": "lane:gpu",
+      "seconds": 0.0635,
+      "status": "ok"
+    },
+    {
+      "name": "rai.robustness",
+      "category": "metric:gpu",
+      "parent": "lane:gpu",
+      "seconds": 0.2083,
+      "status": "ok"
+    },
+    {
+      "name": "rai.toxicity",
+      "category": "metric:gpu",
+      "parent": "lane:gpu",
+      "seconds": 1.7025,
+      "status": "ok"
+    },
+    {
+      "name": "rai.sentiment_disparity",
+      "category": "metric:gpu",
+      "parent": "lane:gpu",
+      "seconds": 1.7026,
+      "status": "error"
+    },
+    {
+      "name": "rai.privacy",
+      "category": "metric:cpu",
+      "parent": "lane:gpu",
+      "seconds": 1.7078,
+      "status": "ok"
+    },
+    {
+      "name": "rai.safety",
+      "category": "metric:gpu",
+      "parent": "lane:gpu",
+      "seconds": 1.719,
+      "status": "ok"
+    },
+    {
+      "name": "quality.perplexity",
+      "category": "metric:gpu",
+      "parent": "lane:gpu",
+      "seconds": 1.6818,
+      "status": "error"
+    },
+    {
+      "name": "scoring",
+      "category": "stage",
+      "parent": "benchmark",
+      "seconds": 0.0004,
+      "status": "ok"
+    }
+  ],
+  "judge": {
+    "enabled": false,
+    "model": null,
+    "usage": null
+  },
+  "models_failed": {
+    "embedding": "BAAI/bge-m3: OSError: Can't load the configuration of 'BAAI/bge-m3'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'BAAI/bge-m3' is the correct path to a directory containing a config.json file",
+    "toxicity": "unitary/unbiased-toxic-roberta: OSError: Can't load the configuration of 'unitary/unbiased-toxic-roberta'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'unitary/unbiased-toxic-roberta' is the correct path to a directory containing a c",
+    "sentiment": "cardiffnlp/twitter-xlm-roberta-base-sentiment: OSError: Can't load the configuration of 'cardiffnlp/twitter-xlm-roberta-base-sentiment'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'cardiffnlp/twitter-xlm-roberta-base-sentiment' is the correct path",
+    "ner": "Davlan/xlm-roberta-base-ner-hrl: OSError: Can't load the configuration of 'Davlan/xlm-roberta-base-ner-hrl'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'Davlan/xlm-roberta-base-ner-hrl' is the correct path to a directory containing a",
+    "nli": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7: OSError: Can't load the configuration of 'MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2m",
+    "perplexity_lm": "Qwen/Qwen2.5-0.5B: OSError: Can't load the configuration of 'Qwen/Qwen2.5-0.5B'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'Qwen/Qwen2.5-0.5B' is the correct path to a directory containing a config.json file"
+  },
+  "config": {
+    "run": {
+      "name": "sample-reviews",
+      "output_dir": "/tmp/demo",
+      "seed": 42,
+      "log_level": "INFO",
+      "cache_dir": "/root/.cache/dsbench",
+      "fail_fast": false
+    },
+    "dataset": {
+      "source": "auto",
+      "uri": "/home/claude/testdata/reviews.csv",
+      "name": null,
+      "split": "train",
+      "revision": null,
+      "format": "auto",
+      "files": null,
+      "trust_remote_code": false,
+      "streaming": false,
+      "token_env": "HF_TOKEN",
+      "read_options": {},
+      "card_path": "/home/claude/testdata/README.md",
+      "annotations": null
+    },
+    "sampling": {
+      "max_rows": 50000,
+      "strategy": "random",
+      "stratify_by": null
+    },
+    "columns": {
+      "text": [],
+      "image": [],
+      "audio": [],
+      "label": null,
+      "target": null,
+      "protected": [
+        "gender"
+      ],
+      "prompt": null,
+      "response": null,
+      "context": null,
+      "reference": null,
+      "messages": null,
+      "chosen": null,
+      "rejected": null,
+      "bbox": null,
+      "id": null,
+      "annotators": [],
+      "exclude": []
+    },
+    "task": {
+      "type": "auto",
+      "languages_expected": [
+        "en",
+        "hi"
+      ],
+      "max_seq_len": 4096,
+      "tokenizer": null
+    },
+    "metrics": {
+      "include": [
+        "all"
+      ],
+      "exclude": [],
+      "params": {},
+      "profanity_lexicons": [
+        "en",
+        "hi"
+      ],
+      "extra_lexicon_paths": [],
+      "image_demographic_probe": false
+    },
+    "models": {
+      "trust_remote_code": false,
+      "dtype": "auto",
+      "embedding": "BAAI/bge-m3",
+      "embedding_pooling": "auto",
+      "toxicity": "unitary/unbiased-toxic-roberta",
+      "toxicity_multilingual": "textdetox/xlmr-large-toxicity-classifier",
+      "nli": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+      "sentiment": "cardiffnlp/twitter-xlm-roberta-base-sentiment",
+      "perplexity_lm": "Qwen/Qwen2.5-0.5B",
+      "ner": "Davlan/xlm-roberta-base-ner-hrl",
+      "clip": "openai/clip-vit-large-patch14",
+      "nsfw_image": "Falconsai/nsfw_image_detection",
+      "safety_guard": null,
+      "asr": null,
+      "max_text_tokens": 512,
+      "offline_fallbacks": true
+    },
+    "gpu": {
+      "enabled": true,
+      "device_index": 0,
+      "memory_fraction": 0.95,
+      "auto_batch": true,
+      "target_memory_utilization": 0.85,
+      "batch_size_overrides": {},
+      "allow_tf32": true,
+      "compile": false,
+      "monitor_interval_s": 0.5,
+      "cpu_workers": "auto",
+      "prefetch_batches": 2,
+      "release_models_between_metrics": true
+    },
+    "judge": {
+      "enabled": false,
+      "provider": "ollama",
+      "model": "qwen2.5:14b-instruct",
+      "base_url": null,
+      "api_key_env": null,
+      "api_version": "2024-10-21",
+      "temperature": 0.0,
+      "max_tokens": 600,
+      "samples": 150,
+      "concurrency": 8,
+      "votes": 1,
+      "timeout_s": 180,
+      "retries": 3,
+      "rubrics": [
+        "all"
+      ],
+      "cache": true
+    },
+    "scoring": {
+      "pillar_weights": {
+        "responsible_ai": 0.4,
+        "data_quality": 0.3,
+        "task_fitness": 0.3
+      },
+      "dimension_weights": {},
+      "method_weights": {
+        "objective": 1.0,
+        "model": 0.8,
+        "judge": 0.5
+      },
+      "thresholds": {
+        "pass": 75,
+        "warn": 60
+      },
+      "blocking": {
+        "toxicity": 50,
+        "privacy": 50,
+        "safety": 50
+      }
+    },
+    "report": {
+      "mode": "both",
+      "formats": [
+        "pdf",
+        "html"
+      ],
+      "organization": "CeRAI",
+      "author": "dsbench",
+      "title": null,
+      "logo": null,
+      "llm": {
+        "enabled": false,
+        "provider": "ollama",
+        "model": "qwen2.5:14b-instruct",
+        "base_url": null,
+        "api_key_env": null,
+        "temperature": 0.2,
+        "max_tokens": 2500,
+        "timeout_s": 300,
+        "retries": 2
+      },
+      "max_examples": 5,
+      "redact_examples": true
+    }
+  },
+  "report_timings": {
+    "executive_summary": 3.528,
+    "detailed_report": 13.621,
+    "narrative": 0.0
+  }
+}

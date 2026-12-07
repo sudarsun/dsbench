@@ -1,0 +1,15 @@
+# Instruction-tuning (chat / alpaca-style) dataset with Indic languages; Anthropic judge; Qwen tokenizer budget check.
+run: {name: indic-sft}
+dataset: {source: hf, uri: your-org/your-indic-sft-dataset, split: train}
+sampling: {max_rows: 20000}
+task:
+  type: llm_finetune
+  languages_expected: [hi, bn, ta, te, mr, gu, kn, ml, pa, or, en]
+  max_seq_len: 4096
+  tokenizer: Qwen/Qwen2.5-7B-Instruct
+models:
+  embedding: BAAI/bge-m3
+  toxicity_multilingual: textdetox/xlmr-large-toxicity-classifier
+  safety_guard: meta-llama/Llama-Guard-3-1B   # gated: accept licence + HF_TOKEN
+metrics: {profanity_lexicons: [en, hi]}
+judge: {enabled: true, provider: anthropic, model: claude-sonnet-5-5, api_key_env: ANTHROPIC_API_KEY, samples: 250, votes: 2}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>{{ title }} — Executive summary</title>
+<style>{{ css|safe }}</style></head>
+<body class="{{ 'compact' if compact else '' }}">
+<div class="exec">
+  <div class="exec-head">
+    <div><div style="font-size:7.5pt;color:#8fb8ee;letter-spacing:1pt;text-transform:uppercase">Dataset benchmark · Executive summary</div>
+      <h1>{{ ds.uri_short }}</h1></div>
+    <div class="meta">{{ org }}<br>{{ date }} · {{ ds.task_label }}<br>{{ ds.rows_fmt }} rows · {{ ds.modalities|join(', ') }}</div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile hero"><div class="lab">Overall score</div><div class="val">{{ s.overall if s.overall is not none else '–' }}<span style="font-size:11pt">/100</span></div>
+      <div class="sub">Grade {{ s.grade }}</div></div>
+    {% for p in pillars %}
+    <div class="tile"><div class="lab">{{ p.label }}</div><div class="val">{{ p.score if p.score is not none else '–' }}</div>
+      <div class="sub"><span class="badge b-{{ p.status|replace('n/a','na') }}">{{ p.status_txt }}</span> grade {{ p.grade }}</div></div>
+    {% endfor %}
+  </div>
+  <div class="verdict">Verdict: {{ s.verdict }}{% if n.headline and n.headline != s.verdict %} — <span style="font-weight:400">{{ n.headline }}</span>{% endif %}</div>
+
+  <div class="cols">
+    <div class="col-l">
+      <h3>Summary</h3>
+      <p>{{ n.executive_summary }}</p>
+      <h3>Key findings</h3>
+      <ul class="tight">{% for f in n.key_findings[:max_findings] %}<li>{{ f }}</li>{% endfor %}</ul>
+      {% if n.risks %}<div class="callout risk"><b>Risks</b><ul class="tight">{% for r in n.risks[:3] %}<li>{{ r }}</li>{% endfor %}</ul></div>{% endif %}
+      <h3>Recommended actions</h3>
+      <ol class="tight" style="margin-left:14pt">{% for r in n.recommendations[:max_recs] %}<li>{{ r }}</li>{% endfor %}</ol>
+    </div>
+    <div class="col-r">
+      <h3>Scores by dimension</h3>
+      <div class="chart">{{ dim_chart|safe }}</div>
+      <div style="font-size:6.8pt;color:#8a8f98">Dashed lines: pass ({{ th.pass }}) and warn ({{ th.warn }}) thresholds. ● marks status (Pass / Warn / Fail). Judge-only dimensions marked ‡ are LLM-assessed.</div>
+    </div>
+  </div>
+
+  <div class="exec-foot">
+    <span>{{ cov.metrics_run }} metrics run · {{ cov.rai_dimensions_assessed }}/{{ cov.rai_dimensions_total }} RAI dimensions · runtime {{ runtime }} · {{ env_short }}</span>
+    <span>Narrative: {{ n.generator }} · dsbench {{ version }}</span>
+  </div>
+</div>
+</body></html>

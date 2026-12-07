@@ -1,0 +1,7 @@
+# AIKosh (IndiaAI) dataset. Create an API key in your AIKosh profile and: export AIKOSH_API_KEY=...
+run: {name: aikosh-audit}
+dataset: {source: aikosh, uri: "aikosh:00000000-0000-0000-0000-000000000000", files: "*.csv"}
+columns: {label: outcome, protected: [gender, caste, state]}
+task: {type: classification}
+scoring:
+  blocking: {privacy: 60, fairness: 50, toxicity: 50, safety: 50}

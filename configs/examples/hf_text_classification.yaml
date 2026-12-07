@@ -1,0 +1,11 @@
+# Text classification dataset from Hugging Face, local LLM judge via Ollama, LLM-written report via OpenAI.
+run: {name: imdb-audit, output_dir: ./runs}
+dataset: {source: hf, uri: stanfordnlp/imdb, split: train, trust_remote_code: false}
+sampling: {max_rows: 25000, strategy: stratified}
+columns: {text: [text], label: label}
+task: {type: classification, languages_expected: [en]}
+judge: {enabled: true, provider: ollama, model: "qwen2.5:14b-instruct", samples: 200, concurrency: 8}
+report:
+  mode: both
+  organization: "Centre for Responsible AI"
+  llm: {enabled: true, provider: openai, model: gpt-4.1-mini, api_key_env: OPENAI_API_KEY}

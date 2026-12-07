@@ -1,0 +1,4 @@
+# Object detection, COCO format.
+run: {name: coco-det}
+dataset: {source: local, uri: ./data/coco/val2017, annotations: ./data/coco/annotations/instances_val2017.json}
+task: {type: object_detection}
