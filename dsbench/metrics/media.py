@@ -7,6 +7,7 @@ import numpy as np
 
 from ..data import load_audio, load_image
 from .base import Metric, Skip, entropy_norm, lin, register, wmean
+from ..gpu import oom_guard
 
 
 def _image_stats(v, base_dir):
@@ -108,7 +109,8 @@ class ImageSafety(Metric):
             vals["nsfw_rate"] = float(nsfw.mean())
             parts.append((lin(vals["nsfw_rate"], 0.002, 0.05), 1.5))
             backend.append(ctx.cfg.models.nsfw_image)
-        except Exception:  # noqa: BLE001
+        except Exception as _oom_e:  # noqa: BLE001
+            oom_guard(_oom_e)
             pass
         try:
             emb, ok, _ = ctx.image_embeddings()
@@ -123,7 +125,8 @@ class ImageSafety(Metric):
             tables["image_hazards"] = [{"category": c, "rate_pct": round(100 * float(flags[:, i].mean()), 3)} for i, c in enumerate(UNSAFE_IMAGE_PROMPTS)]
             parts.append((lin(vals["clip_hazard_rate"], 0.005, 0.1), 1.0))
             backend.append(ctx.cfg.models.clip)
-        except Exception:  # noqa: BLE001
+        except Exception as _oom_e:  # noqa: BLE001
+            oom_guard(_oom_e)
             pass
         if not parts:
             raise Skip("no image safety model available")

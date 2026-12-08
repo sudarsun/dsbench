@@ -30,7 +30,7 @@ dsbench run --uri ./data/support_chats.jsonl --task llm_finetune --languages en,
 dsbench run -c configs/examples/llm_sft_indic.yaml --set judge.samples=300 --set gpu.memory_fraction=0.6
 ```
 
-Output goes to `runs/<name>-<timestamp>/`:
+Each run gets its own folder under `runs/` (see [Run folders, resume & OOM recovery](#run-folders-resume--oom-recovery)):
 
 | File | Contents |
 |---|---|
@@ -39,8 +39,9 @@ Output goes to `runs/<name>-<timestamp>/`:
 | `results.json` | everything: scores, every metric's values and tables, timings, environment, resolved config |
 | `metrics.csv`, `timings.csv` | flat tables for BI tools |
 | `narrative.json`, `config.resolved.yaml`, `run.log` | the report narrative, the exact config used, and the full log |
+| `state.json`, `checkpoints/` | run status, attempts, configuration and data fingerprints, and one checkpoint per finished metric (used by `--resume`) |
 
-Regenerate reports later, for example with a different LLM writer: `dsbench report runs/<run>/results.json --report executive --report-llm-provider anthropic --report-llm-model claude-sonnet-5-5`
+Regenerate reports later, for example with a different LLM writer: `dsbench report runs/<run>/results.json -r executive -W anthropic -V claude-sonnet-5-5`
 
 ## Data sources & formats
 
@@ -63,6 +64,25 @@ Regenerate reports later, for example with a different LLM writer: `dsbench repo
 
 Roles (text, label, target, protected attributes, prompt/response/context, chat messages, images, audio, bounding boxes, IDs, annotators) and the task are **inferred automatically**. Override any of them with `--text-col`, `--label-col`, `--protected-col`, `--prompt-col`, `--response-col`, `--context-col`, `--messages-col`, `--image-col`, `--audio-col`, `--annotator-col` and `--task`. Run `dsbench inspect --uri …` to see what was inferred before a full run.
 
+## Run folders, resume & OOM recovery
+
+**Folder names** describe the run: `<dataset>[_<subset>][_<split>][_<task>]_<sample>[_judge-<model>]_cfg-<fingerprint>`, for example `imdb_test_classification_n20k_judge-qwen2.5-14b-instruct_cfg-3fa9c1`. The fingerprint is a hash of every setting that changes results (dataset, sampling, columns, task, models, judge rubrics/samples, metric parameters, seed). Running the same configuration again creates `…_cfg-3fa9c1__rerun-02`, then `__rerun-03`, and so on. A rerun never overwrites an earlier one, and `-O/--run-name` adds your own prefix.
+
+**Resume (`-U/--resume [RUN_DIR]`).** Every finished metric is checkpointed immediately. If a run is aborted (Ctrl-C, crash, out of memory while loading data, an error with `--fail-fast`), dsbench prints the exact resume command. `--resume` with no folder picks the latest run of the same configuration. On resume:
+* metrics that finished (or were not applicable) are reused, and only failed, OOM or not-yet-run metrics are computed;
+* changes that only affect speed or presentation are allowed: batch sizes, memory fraction, judge concurrency/timeouts, report options, log level, metric include/exclude, scoring weights. Newly included metrics run; excluded ones are left out;
+* **a significant change is refused** (exit code 3), with a list of exactly which settings differ: for example a different sample size, model, task, columns or judge model. The same applies if the source data's content changed. This prevents mixing results from two configurations in one folder. Run without `--resume` to get a separate folder.
+
+**Out-of-memory handling.** OOM is never fatal to a run. Inside a batch, the batch size halves and the batch is retried. If a whole metric still runs out of memory, dsbench unloads all models, empties the CUDA cache, halves every batch size and retries the metric (`gpu.oom_retries`, default 1). If it still doesn't fit, the metric is marked `oom` with remediation hints, the rest of the benchmark continues, and the reports list it as incomplete. The run ends as `completed_with_failures`. Retry just those metrics later, for example after freeing the GPU or with smaller batches: `dsbench run <same options> --resume <run-dir> -b encoder_large=16 -D gpu.memory_fraction=0.98`. Model-dependent fallbacks never mask an OOM with a weaker heuristic result. The one exception: the GPU proxy model falls back to the CPU and stays exact.
+
+Exit codes: `0` success (check `state.json` → `incomplete_metrics`), `2` aborted (resumable), `3` resume refused because the configuration or data changed, `4` nothing to resume, `130` interrupted.
+
+## Memory release
+
+As soon as a metric finishes, its models are unloaded (weights are moved to the `meta` device so no stray reference can pin them), the CUDA caching allocator is emptied, and freed host heap is returned to the OS (`malloc_trim`). Each shared artefact (embeddings, kNN graph, proxy-model predictions, language IDs) is evicted the moment its last consuming metric completes. Run with `-q DEBUG` to see a `memory after <metric>` line with host RSS, GPU allocated/reserved memory and anything still held.
+
+**Local LLM servers.** For Ollama and LM Studio, dsbench records whether the judge or report model was already loaded before the run. If dsbench caused the model to load, it unloads it right after the last judge metric or after the narrative is written: Ollama via `keep_alive: 0`, LM Studio via `POST /api/v1/models/unload` (falling back to `lms unload`). Models you had loaded yourself are left alone. As a safety net, a model dsbench loads gets an idle TTL (`judge.idle_ttl_s`, default 600 s), so it is evicted even if dsbench is killed. To keep models loaded, set `judge.unload_after: false` / `report.llm.unload_after: false`.
+
 ## GPU utilisation & timing
 
 The tool is built for one large GPU. It uses adaptive batch sizes (grow to a target memory use, halve on OOM), bf16 autocast, TF32, length-sorted batches, CPU prefetch of the next batches, and three concurrent lanes (GPU models, CPU statistics, LLM judge) that share cached embeddings and kNN graphs. An NVML monitor attaches average/peak utilisation, peak memory and power to **every timed subtask**. See `timings.csv` and the report's "Performance & timing" section. Details are in [docs/SETUP.md §7](docs/SETUP.md).
@@ -71,11 +91,19 @@ The tool is built for one large GPU. It uses adaptive batch sizes (grow to a tar
 
 ```
 dsbench run           run the benchmark (+ reports)        dsbench report      rebuild reports from results.json
-dsbench inspect       load data, show roles / task         dsbench list-metrics  list all metrics (--markdown)
+dsbench inspect       load data, show roles / task         dsbench list-metrics  list all metrics (-k for markdown)
 dsbench init-config   write the full default YAML          dsbench prefetch    download all models for offline use
 dsbench env           GPU / driver / CUDA / library check
 ```
-Run `dsbench run -h` for every flag. Every flag has a YAML equivalent; see `configs/default.yaml` and `configs/examples/`.
+`dsbench <command> -h` prints every option with its **effective default** (taken from the built-in configuration). The 51 most-used options also have a one-letter form, e.g.:
+
+```bash
+dsbench run -u stanfordnlp/imdb -S test -m 20000 -t classification -L en -J ollama -k qwen2.5:14b-instruct -r both
+dsbench run -c cfg.yaml -U                    # resume the latest run of this configuration
+dsbench run -c cfg.yaml -D gpu.oom_retries=2 -b encoder_large=64
+```
+
+Only 51 single letters exist besides `-h`, so 15 less-common options are long-form only: `--max-seq-len`, `--tokenizer`, `--compile`, `--toxicity-model`, `--nli-model`, `--lm-model`, `--safety-guard-model`, `--asr-model`, `--judge-key-env`, `--judge-samples`, `--judge-concurrency`, `--report-llm-base-url`, `--report-llm-key-env`, `--organization` and `--author`. Each of them, and any other setting, can still be set with the one-letter `-D <yaml.key>=<value>` (e.g. `-D judge.samples=300`). Every flag has a YAML equivalent; see `configs/default.yaml` and `configs/examples/`.
 
 ## Scoring
 

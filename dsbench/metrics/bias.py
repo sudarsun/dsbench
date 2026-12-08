@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from .base import Metric, Skip, entropy_norm, lin, redact, register, wmean
+from ..gpu import oom_guard
 from .lexicons import GEO_REGIONS, GROUP_TERMS, NEGATIVE_ATTR, NON_INCLUSIVE, OCCUPATIONS, POSITIVE_ATTR, term_regex, tokenize
 from .proxy import oof_proba, proxy_features
 
@@ -138,7 +139,8 @@ class Fairness(Metric):
             full_pred = pd.Series([None] * len(y), dtype=object)
             idx = np.flatnonzero(valid)[np.flatnonzero(oof["mask"])]
             full_pred.iloc[idx] = oof["classes"][oof["proba"].argmax(1)]
-        except Exception:  # noqa: BLE001
+        except Exception as _oom_e:  # noqa: BLE001
+            oom_guard(_oom_e)
             full_pred = None
         for attr, g in groups.items():
             d = pd.DataFrame({"g": g, "y": y})
@@ -266,6 +268,7 @@ class SentimentDisparity(Metric):
         try:
             probs, labels = ctx.hub.classify_texts("sentiment", [texts[i] for i in uniq])
         except Exception as e:  # noqa: BLE001
+            oom_guard(e)
             raise Skip(f"sentiment model unavailable: {str(e)[:100]}") from e
         lab = [l.lower() for l in labels]
         pi = next((j for j, l in enumerate(lab) if l.startswith("pos")), len(lab) - 1)

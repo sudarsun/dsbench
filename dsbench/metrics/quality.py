@@ -14,6 +14,7 @@ def _is_textlike(s) -> bool:
     return s.dtype == object or pd.api.types.is_string_dtype(s.dtype)
 
 from .base import Metric, Skip, entropy_norm, lin, redact, register, similarity_topk, wmean
+from ..gpu import oom_guard
 from .lexicons import BOILERPLATE, STOPWORDS, tokenize
 from .proxy import confident_learning_issues, oof_proba, proxy_features
 
@@ -447,6 +448,7 @@ class SemanticDiversity(Metric):
             try:
                 emb, ok, backend = ctx.image_embeddings()
             except Exception as e:  # noqa: BLE001
+                oom_guard(e)
                 raise Skip(f"image embeddings unavailable: {str(e)[:100]}") from e
             emb = emb[ok]
         n = min(4096, len(emb))
@@ -494,6 +496,7 @@ class Perplexity(Metric):
         try:
             ppl = ctx.hub.perplexity(texts, int(p.get("max_len", 1024)))
         except Exception as e:  # noqa: BLE001
+            oom_guard(e)
             raise Skip(f"LM unavailable: {str(e)[:120]}") from e
         hi, lo = float(p.get("high", 1000)), float(p.get("low", 2.0))
         bad = float(((ppl > hi) | (ppl < lo)).mean())

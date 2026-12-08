@@ -92,7 +92,8 @@ DEFAULTS: dict[str, Any] = {
         "monitor_interval_s": 0.5,
         "cpu_workers": "auto",
         "prefetch_batches": 2,
-        "release_models_between_metrics": True,
+        "release_models_between_metrics": True,   # unload models + free GPU/host memory after every metric
+        "oom_retries": 1,                         # retries per metric after an OOM (batch sizes halved each time)
     },
     "judge": {
         "enabled": False,
@@ -110,6 +111,8 @@ DEFAULTS: dict[str, Any] = {
         "retries": 3,
         "rubrics": ["all"],
         "cache": True,
+        "unload_after": True,      # Ollama/LM Studio: unload the model afterwards if dsbench loaded it
+        "idle_ttl_s": 600,         # safety net: auto-evict a model dsbench loaded, even if the run dies
     },
     "scoring": {
         "pillar_weights": {"responsible_ai": 0.4, "data_quality": 0.3, "task_fitness": 0.3},
@@ -128,7 +131,7 @@ DEFAULTS: dict[str, Any] = {
         "llm": {                   # narrative generator (same schema as judge); falls back to templates
             "enabled": False, "provider": "ollama", "model": "qwen2.5:14b-instruct",
             "base_url": None, "api_key_env": None, "temperature": 0.2, "max_tokens": 2500,
-            "timeout_s": 300, "retries": 2,
+            "timeout_s": 300, "retries": 2, "unload_after": True, "idle_ttl_s": 600,
         },
         "max_examples": 5,
         "redact_examples": True,

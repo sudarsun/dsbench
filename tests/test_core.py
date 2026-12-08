@@ -106,3 +106,61 @@ def test_end_to_end_with_reports(tmp_path):
     exec_pdf = [f for f in files if f.name == "executive_summary.pdf"][0]
     assert len(PdfReader(str(exec_pdf)).pages) == 1
     assert len(PdfReader(str(out / "detailed_report.pdf")).pages) > 5
+
+
+# ----------------------------------------------------------------------------- run folders, resume, OOM, CLI help
+
+def _cli(*args, env=None):
+    import subprocess
+    import sys
+    e = dict(os.environ, **(env or {}))
+    return subprocess.run([sys.executable, "-m", "dsbench", *args], capture_output=True, text=True, env=e)
+
+
+def test_run_folder_naming_and_rerun_suffix(tmp_path):
+    from dsbench.runstate import allocate
+    c = cfg_for(DATA / "reviews.csv", task={"type": "classification"}, sampling={"max_rows": 2000})
+    c.run.output_dir = str(tmp_path)
+    d1, _ = allocate(c, None)
+    d2, _ = allocate(c, None)
+    assert d1.name.startswith("reviews_classification_n2k_cfg-")
+    assert d2.name == d1.name + "__rerun-02"
+    c.sampling.max_rows = 3000                      # significant change -> different fingerprint/folder
+    d3, _ = allocate(c, None)
+    assert d3.name.split("_cfg-")[1] != d1.name.split("_cfg-")[1]
+
+
+def test_resume_refuses_significant_change_and_recovers_oom(tmp_path):
+    base = ["run", "-u", str(DATA / "reviews.csv"), "-r", "none", "-o", str(tmp_path), "-G", "-q", "WARNING",
+            "-D", f"run.cache_dir={tmp_path}/cache"]
+    p = _cli(*base, env={"DSBENCH_INJECT_FAULT": "quality.validity=oom"})
+    assert p.returncode == 0, p.stderr
+    run_dir = Path(p.stdout.strip().splitlines()[-1])
+    st = json.loads((run_dir / "state.json").read_text())
+    assert st["status"] == "completed_with_failures" and st["incomplete_metrics"] == ["quality.validity"]
+    res = json.loads((run_dir / "results.json").read_text())
+    assert [r for r in res["results"] if r["metric_id"] == "quality.validity"][0]["status"] == "oom"
+    p = _cli(*base, "-m", "500", "--resume", str(run_dir))
+    assert p.returncode == 3 and "sampling.max_rows" in p.stderr
+    p = _cli(*base, "-b", "encoder_large=4", "--resume", str(run_dir))   # non-significant change is fine
+    assert p.returncode == 0, p.stderr
+    st = json.loads((run_dir / "state.json").read_text())
+    assert st["status"] == "completed" and [a["mode"] for a in st["attempts"]] == ["fresh", "resume"]
+
+
+def test_abort_is_checkpointed(tmp_path):
+    base = ["run", "-u", str(DATA / "reviews.csv"), "-r", "none", "-o", str(tmp_path), "-G", "-q", "WARNING",
+            "-D", f"run.cache_dir={tmp_path}/cache"]
+    p = _cli(*base, env={"DSBENCH_INJECT_FAULT": "quality.completeness=abort"})
+    assert p.returncode == 2 and "--resume" in p.stderr
+    run_dir = next(tmp_path.glob("reviews_*"))
+    assert json.loads((run_dir / "state.json").read_text())["status"] == "interrupted"
+    assert _cli(*base, "--resume").returncode == 0
+    assert json.loads((run_dir / "state.json").read_text())["status"] == "completed"
+
+
+def test_help_shows_defaults_and_short_flags():
+    out = _cli("run", "-h").stdout
+    assert "-m, --max-rows" in out and "[default: 50000]" in out
+    assert "-T, --trust-remote-code" in out and "-U, --resume" in out
+    assert out.count("[default:") >= 60

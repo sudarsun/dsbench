@@ -4,6 +4,8 @@ from __future__ import annotations
 import logging
 
 import numpy as np
+
+from ..gpu import oom_guard
 import pandas as pd
 
 log = logging.getLogger("dsbench.proxy")
@@ -37,6 +39,7 @@ def proxy_features(ctx) -> tuple[np.ndarray, str]:
                 mats.append(e)
                 names.append(b)
             except Exception as ex:  # noqa: BLE001
+                oom_guard(ex)
                 log.info("image embeddings unavailable: %s", ex)
         r = ds.roles
         excl = {r.get("label"), r.get("target")} | set(r.get("protected") or [])
@@ -94,9 +97,17 @@ def oof_proba(ctx, X: np.ndarray, y_raw: pd.Series, folds: int = 5) -> dict:
     seed = int(ctx.cfg.run.seed)
     dense_like = X.shape[1] >= 64 and ctx.gpu.enabled
     if dense_like:
-        proba = _torch_softmax_oof(X, y.astype(np.int64), len(classes), folds, seed, ctx.gpu)
-        backend = "gpu-softmax-regression"
-    else:
+        try:
+            proba = _torch_softmax_oof(X, y.astype(np.int64), len(classes), folds, seed, ctx.gpu)
+            backend = "gpu-softmax-regression"
+        except Exception as e:  # noqa: BLE001
+            from ..gpu import is_oom
+            if not is_oom(e):
+                raise
+            log.warning("GPU OOM in proxy model - falling back to CPU logistic regression")
+            ctx.gpu.free()
+            dense_like = False
+    if not dense_like:
         from sklearn.ensemble import HistGradientBoostingClassifier
         from sklearn.linear_model import LogisticRegression
         model = LogisticRegression(max_iter=2000, C=1.0) if X.shape[1] >= 64 else HistGradientBoostingClassifier(random_state=seed)

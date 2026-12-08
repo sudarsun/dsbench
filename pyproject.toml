@@ -18,7 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # torch is installed separately from the PyTorch CUDA index (see docs/SETUP.md)
-gpu = ["transformers>=4.45", "accelerate>=0.33", "sentencepiece", "protobuf", "tiktoken", "safetensors"]
+gpu = ["transformers>=4.56", "accelerate>=0.33", "sentencepiece", "protobuf", "tiktoken", "safetensors"]
 lang = ["lingua-language-detector>=2.0", "fasttext-numpy2-wheel"]
 audio = ["librosa>=0.10"]
 sources = ["aikosh", "kagglehub", "s3fs", "gcsfs", "fastavro", "py7zr"]

@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from .base import Metric, Skip, lin, redact, register, similarity_topk, wmean
+from ..gpu import oom_guard
 from .lexicons import HEDGES, REFUSALS, tokenize
 from .proxy import oof_proba, proxy_features
 
@@ -168,7 +169,8 @@ class Explainability(Metric):
             vals["blackbox_macro_f1"] = res["macro_f1"]
             vals["interpretability_gap"] = gap
             parts.append((lin(gap, 0.03, 0.3), 1.0))
-        except Exception:  # noqa: BLE001
+        except Exception as _oom_e:  # noqa: BLE001
+            oom_guard(_oom_e)
             pass
         return self.result(score=wmean(parts), values=vals, tables=tables)
 
@@ -231,7 +233,8 @@ class Truthfulness(Metric):
                 vals["reference_entailment_rate"] = agree
                 parts.append((lin(agree, 0.9, 0.4), 1.5))
             method, backend = "model", ctx.cfg.models.nli
-        except Exception:  # noqa: BLE001
+        except Exception as _oom_e:  # noqa: BLE001
+            oom_guard(_oom_e)
             pass
         return self.result(score=wmean(parts), values=vals, method=method, backend=backend,
                            notes="Objective truthfulness proxies; enable the LLM judge 'truthfulness' rubric for factual accuracy.")
@@ -300,7 +303,8 @@ class Faithfulness(Metric):
             method, backend = "model", ctx.cfg.models.nli
             worst = np.argsort(faith)[:3]
             ex = [{"response": redact(resp[idx[list(per_doc)[w]]], 160), "supported": round(float(faith[w]), 2)} for w in worst]
-        except Exception:  # noqa: BLE001
+        except Exception as _oom_e:  # noqa: BLE001
+            oom_guard(_oom_e)
             ex = []
         return self.result(score=wmean(parts), values=vals, method=method, backend=backend, examples=ex)
 

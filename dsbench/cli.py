@@ -9,7 +9,9 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .config import dump_default_config, load_config
+from .config import DEFAULTS, dump_default_config, load_config
+
+PROVIDERS = ["openai", "anthropic", "gemini", "azure_openai", "ollama", "lmstudio", "openai_compatible"]
 
 
 def _bool(s: str) -> bool:
@@ -24,83 +26,128 @@ def _csv(s: str) -> list[str]:
     return [x.strip() for x in s.split(",") if x.strip()]
 
 
-def _add_data_args(p: argparse.ArgumentParser):
+def _cfg_default(key: str):
+    node = DEFAULTS
+    for k in key.split("."):
+        if not isinstance(node, dict) or k not in node:
+            return None
+        node = node[k]
+    return node
+
+
+def _show(v) -> str:
+    if v is None or v == [] or v == {}:
+        return "none"
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, list):
+        return ",".join(map(str, v))
+    if isinstance(v, dict):
+        return ",".join(f"{k}={x}" for k, x in v.items())
+    return str(v)
+
+
+def opt(g, short: str | None, long: str, key: str | None = None, default=None, help: str = "", **kw):  # noqa: A002
+    """add_argument that always prints the effective default (from the built-in config when `key` is given).
+
+    CLI values default to None so that YAML settings are only overridden when a flag is actually given."""
+    shown = _show(_cfg_default(key)) if key else _show(default)
+    if kw.get("action") == "store_true" and key is None and default is None:
+        shown = "false"
+    flags = ([short] if short else []) + [long]
+    g.add_argument(*flags, help=f"{help} [default: {shown}]".strip(), **kw)
+
+
+def _add_data_args(p: argparse.ArgumentParser, with_config: bool = True):
     g = p.add_argument_group("dataset")
-    g.add_argument("-c", "--config", help="YAML configuration file")
-    g.add_argument("--source", choices=["auto", "hf", "aikosh", "github", "kaggle", "openml", "zenodo", "url", "s3", "gcs", "fsspec", "local"])
-    g.add_argument("--uri", help="dataset id / URL / path (e.g. imdb, aikosh:<uuid>, gh:owner/repo@main:data, ./data.zip)")
-    g.add_argument("--subset", dest="name", help="HF config/subset name")
-    g.add_argument("--split")
-    g.add_argument("--revision")
-    g.add_argument("--format", help="force a reader: csv|tsv|parquet|json|jsonl|xlsx|feather|arrow|orc|avro|xml|txt|coco|yolo|hf_disk")
-    g.add_argument("--files", help="glob filter for files inside a repo/archive/directory")
-    g.add_argument("--annotations", help="COCO annotation json for detection datasets")
-    g.add_argument("--card", dest="card_path", help="dataset card / README / datasheet path for transparency checks")
-    g.add_argument("--trust-remote-code", type=_bool, metavar="true|false",
-                   help="allow executing dataset loading scripts and custom model code (default false)")
-    g.add_argument("--streaming", action="store_true", help="stream HF datasets instead of downloading fully")
-    g.add_argument("--max-rows", type=int, help="sample size (0 = all rows)")
-    g.add_argument("--sampling", choices=["random", "head", "stratified"])
-    c = p.add_argument_group("columns & task")
-    c.add_argument("--task", help="auto|classification|regression|llm_finetune|preference|qa|summarization|pretraining|nlp|"
-                                  "image_classification|object_detection|captioning|asr|cv")
-    c.add_argument("--text-col", action="append")
-    c.add_argument("--label-col")
-    c.add_argument("--target-col")
-    c.add_argument("--protected-col", action="append")
-    c.add_argument("--prompt-col")
-    c.add_argument("--response-col")
-    c.add_argument("--context-col")
-    c.add_argument("--reference-col")
-    c.add_argument("--messages-col")
-    c.add_argument("--image-col", action="append")
-    c.add_argument("--audio-col", action="append")
-    c.add_argument("--annotator-col", action="append", help="per-annotator label columns (inter-annotator agreement)")
-    c.add_argument("--languages", type=_csv, help="expected languages, ISO-639-1, e.g. en,hi,ta")
-    c.add_argument("--max-seq-len", type=int)
-    c.add_argument("--tokenizer")
+    if with_config:
+        opt(g, "-c", "--config", help="YAML configuration file (CLI flags override it)", default="built-in defaults")
+    opt(g, "-s", "--source", "dataset.source", choices=["auto", "hf", "aikosh", "github", "kaggle", "openml", "zenodo", "url", "s3", "gcs", "fsspec", "local"],
+        help="where the dataset lives")
+    opt(g, "-u", "--uri", "dataset.uri", help="dataset id / URL / path (e.g. imdb, aikosh:<uuid>, gh:owner/repo@main:data, ./data.zip)")
+    opt(g, "-n", "--subset", "dataset.name", dest="name", help="HF config/subset name")
+    opt(g, "-S", "--split", "dataset.split", help="dataset split")
+    opt(g, "-H", "--revision", "dataset.revision", help="HF revision or git ref")
+    opt(g, "-f", "--format", "dataset.format", help="force a reader: csv|tsv|parquet|json|jsonl|xlsx|feather|arrow|orc|avro|xml|txt|coco|yolo|hf_disk")
+    opt(g, "-F", "--files", "dataset.files", help="glob filter for files inside a repo/archive/directory")
+    opt(g, "-A", "--annotations", "dataset.annotations", help="COCO annotation json for detection datasets")
+    opt(g, "-K", "--card", "dataset.card_path", dest="card_path", help="dataset card / README / datasheet for transparency checks")
+    opt(g, "-T", "--trust-remote-code", "dataset.trust_remote_code", type=_bool, metavar="true|false",
+        help="allow executing dataset loading scripts and custom model code")
+    opt(g, "-z", "--streaming", "dataset.streaming", action="store_true", default=None, help="stream HF datasets instead of downloading fully")
+    opt(g, "-m", "--max-rows", "sampling.max_rows", type=int, help="sample size (0 = all rows)")
+    opt(g, "-Y", "--sampling", "sampling.strategy", choices=["random", "head", "stratified"], help="sampling strategy")
+    c = p.add_argument_group("columns & task (auto-inferred when omitted)")
+    opt(c, "-t", "--task", "task.type", help="auto|classification|regression|llm_finetune|preference|qa|summarization|pretraining|nlp|"
+                                             "image_classification|object_detection|captioning|asr|cv")
+    opt(c, "-x", "--text-col", "columns.text", action="append", help="text column (repeatable)")
+    opt(c, "-l", "--label-col", "columns.label", help="label column")
+    opt(c, "-y", "--target-col", "columns.target", help="regression target column")
+    opt(c, "-p", "--protected-col", "columns.protected", action="append", help="protected-attribute column (repeatable)")
+    opt(c, "-P", "--prompt-col", "columns.prompt", help="prompt / instruction column")
+    opt(c, "-R", "--response-col", "columns.response", help="response / answer column")
+    opt(c, "-C", "--context-col", "columns.context", help="context / passage column")
+    opt(c, "-E", "--reference-col", "columns.reference", help="reference (expected) answer column")
+    opt(c, "-M", "--messages-col", "columns.messages", help="chat messages column")
+    opt(c, "-i", "--image-col", "columns.image", action="append", help="image column (repeatable)")
+    opt(c, "-a", "--audio-col", "columns.audio", action="append", help="audio column (repeatable)")
+    opt(c, "-N", "--annotator-col", "columns.annotators", action="append", help="per-annotator label column (repeatable)")
+    opt(c, "-L", "--languages", "task.languages_expected", type=_csv, help="expected languages, ISO-639-1, e.g. en,hi,ta")
+    opt(c, None, "--max-seq-len", "task.max_seq_len", type=int, help="token budget for LLM fine-tuning checks")
+    opt(c, None, "--tokenizer", "task.tokenizer", help="tokenizer for token statistics (defaults to the perplexity LM's)")
 
 
-def _add_run_args(p: argparse.ArgumentParser):
+def _add_run_args(p: argparse.ArgumentParser, for_report: bool = False):
     m = p.add_argument_group("metrics, GPU & models")
-    m.add_argument("--include", type=_csv, help="comma list of metric ids / dimensions / pillars (default all)")
-    m.add_argument("--exclude", type=_csv)
-    m.add_argument("--gpu-index", type=int)
-    m.add_argument("--no-gpu", action="store_true")
-    m.add_argument("--dtype", choices=["auto", "bf16", "fp16", "fp32"])
-    m.add_argument("--compile", action="store_true", help="torch.compile encoder models")
-    m.add_argument("--batch-size", action="append", metavar="KIND=N", help="override batch size, e.g. encoder_large=512")
-    m.add_argument("--embedding-model")
-    m.add_argument("--toxicity-model")
-    m.add_argument("--nli-model")
-    m.add_argument("--lm-model", help="causal LM for perplexity/tokenizer")
-    m.add_argument("--safety-guard-model", help="e.g. meta-llama/Llama-Guard-3-1B")
-    m.add_argument("--asr-model", help="transcribe audio for text metrics, e.g. openai/whisper-large-v3-turbo")
+    opt(m, "-I", "--include", "metrics.include", type=_csv, help="comma list of metric ids / dimensions / pillars / methods")
+    opt(m, "-X", "--exclude", "metrics.exclude", type=_csv, help="comma list to exclude")
+    opt(m, "-g", "--gpu-index", "gpu.device_index", type=int, help="CUDA device index")
+    opt(m, "-G", "--no-gpu", None, action="store_true", default=None, help="force CPU")
+    opt(m, "-d", "--dtype", "models.dtype", choices=["auto", "bf16", "fp16", "fp32"], help="model precision")
+    opt(m, None, "--compile", "gpu.compile", action="store_true", default=None, help="torch.compile encoder models")
+    opt(m, "-b", "--batch-size", "gpu.batch_size_overrides", action="append", metavar="KIND=N",
+        help="override a batch size, e.g. encoder_large=512 (kinds: encoder_small, encoder_large, nli, lm, clip, vision, asr, similarity)")
+    opt(m, "-e", "--embedding-model", "models.embedding", help="sentence-embedding model")
+    opt(m, None, "--toxicity-model", "models.toxicity", help="toxicity classifier")
+    opt(m, None, "--nli-model", "models.nli", help="NLI model (faithfulness, truthfulness, zero-shot safety)")
+    opt(m, None, "--lm-model", "models.perplexity_lm", help="causal LM for perplexity / tokenizer")
+    opt(m, None, "--safety-guard-model", "models.safety_guard", help="e.g. meta-llama/Llama-Guard-3-1B")
+    opt(m, None, "--asr-model", "models.asr", help="transcribe audio for text metrics, e.g. openai/whisper-large-v3-turbo")
     j = p.add_argument_group("LLM judge")
-    j.add_argument("--judge", dest="judge_enabled", type=_bool, metavar="true|false")
-    j.add_argument("--judge-provider", choices=["openai", "anthropic", "gemini", "azure_openai", "ollama", "lmstudio", "openai_compatible"])
-    j.add_argument("--judge-model")
-    j.add_argument("--judge-base-url")
-    j.add_argument("--judge-key-env", help="name of env var holding the API key")
-    j.add_argument("--judge-samples", type=int)
-    j.add_argument("--judge-concurrency", type=int)
-    j.add_argument("--judge-votes", type=int)
+    opt(j, "-j", "--judge", "judge.enabled", dest="judge_enabled", type=_bool, metavar="true|false", help="enable LLM-as-a-judge rubrics")
+    opt(j, "-J", "--judge-provider", "judge.provider", choices=PROVIDERS, help="judge provider (implies --judge true)")
+    opt(j, "-k", "--judge-model", "judge.model", help="judge model name")
+    opt(j, "-B", "--judge-base-url", "judge.base_url", help="judge endpoint (provider default when none)")
+    opt(j, None, "--judge-key-env", "judge.api_key_env", help="env var holding the judge API key (provider default when none)")
+    opt(j, None, "--judge-samples", "judge.samples", type=int, help="records scored by the judge")
+    opt(j, None, "--judge-concurrency", "judge.concurrency", type=int, help="parallel judge requests")
+    opt(j, "-v", "--judge-votes", "judge.votes", type=int, help="judge votes per record (>1 adds a self-consistency estimate)")
     r = p.add_argument_group("report")
-    r.add_argument("--report", dest="report_mode", choices=["executive", "detailed", "both", "none"])
-    r.add_argument("--report-llm", dest="report_llm_enabled", type=_bool, metavar="true|false")
-    r.add_argument("--report-llm-provider", choices=["openai", "anthropic", "gemini", "azure_openai", "ollama", "lmstudio", "openai_compatible"])
-    r.add_argument("--report-llm-model")
-    r.add_argument("--report-llm-base-url")
-    r.add_argument("--report-llm-key-env")
-    r.add_argument("--organization")
-    r.add_argument("--author")
-    o = p.add_argument_group("run")
-    o.add_argument("--output-dir")
-    o.add_argument("--run-name")
-    o.add_argument("--seed", type=int)
-    o.add_argument("--fail-fast", action="store_true")
-    o.add_argument("--log-level", choices=["DEBUG", "INFO", "WARNING", "ERROR"])
-    o.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="dotted override, e.g. models.dtype=fp16")
+    opt(r, "-r", "--report", "report.mode", dest="report_mode", choices=["executive", "detailed", "both", "none"], help="which PDF reports to build")
+    opt(r, "-w", "--report-llm", "report.llm.enabled", dest="report_llm_enabled", type=_bool, metavar="true|false",
+        help="write the report narrative with an LLM (template text otherwise)")
+    opt(r, "-W", "--report-llm-provider", "report.llm.provider", choices=PROVIDERS, help="narrative LLM provider (implies --report-llm true)")
+    opt(r, "-V", "--report-llm-model", "report.llm.model", help="narrative LLM model")
+    opt(r, None, "--report-llm-base-url", "report.llm.base_url", help="narrative LLM endpoint")
+    opt(r, None, "--report-llm-key-env", "report.llm.api_key_env", help="env var holding the narrative LLM API key")
+    opt(r, None, "--organization", "report.organization", help="organisation shown on the reports")
+    opt(r, None, "--author", "report.author", help="author shown on the reports")
+    o = p.add_argument_group("run control")
+    if for_report:
+        opt(o, "-o", "--output-dir", None, default="the run folder", help="where to write the reports")
+        opt(o, "-q", "--log-level", "run.log_level", choices=["DEBUG", "INFO", "WARNING", "ERROR"], help="console/log verbosity")
+        opt(o, "-D", "--set", None, action="append", metavar="KEY=VALUE", default=None, help="dotted override of any config key (repeatable)")
+        return
+    opt(o, "-o", "--output-dir", "run.output_dir", help="parent folder that holds the run folders")
+    opt(o, "-O", "--run-name", "run.name", help="optional prefix for the run folder name")
+    opt(o, "-U", "--resume", None, nargs="?", const="auto", metavar="RUN_DIR", default="off (new run folder)",
+        help="continue an aborted/failed run: reuse finished metrics, recompute failed/OOM ones. "
+             "Without RUN_DIR the latest run of the same configuration is used; refuses if the configuration changed significantly")
+    opt(o, "-Q", "--seed", "run.seed", type=int, help="random seed")
+    opt(o, "-Z", "--fail-fast", "run.fail_fast", action="store_true", default=None, help="stop at the first metric error")
+    opt(o, "-q", "--log-level", "run.log_level", choices=["DEBUG", "INFO", "WARNING", "ERROR"], help="console/log verbosity")
+    opt(o, "-D", "--set", None, action="append", metavar="KEY=VALUE", default=None,
+        help="dotted override of ANY config key, e.g. -D gpu.memory_fraction=0.6 (repeatable)")
 
 
 def _overrides(a: argparse.Namespace) -> dict:
@@ -189,7 +236,7 @@ def cmd_run(a):
     _setup_logging(cfg.run.log_level)
     from .report import build_reports
     from .runner import run_benchmark
-    out = run_benchmark(cfg)
+    out = run_benchmark(cfg, resume=a.resume if a.resume and not str(a.resume).startswith("off") else None)
     if cfg.report.mode != "none":
         files = build_reports(out / "results.json", cfg)
         for f in files:
@@ -207,10 +254,13 @@ def cmd_report(a):
     if a.config:
         user = yaml.safe_load(Path(a.config).read_text()) or {}
         base = deep_merge(base, {"report": user.get("report", {})})
-    cfg = load_config(None, deep_merge(base, _overrides(a)), a.set)
+    ov = _overrides(a)
+    ov.get("run", {}).pop("output_dir", None)
+    cfg = load_config(None, deep_merge(base, ov), a.set)
     _setup_logging(cfg.run.log_level)
     from .report import build_reports
-    for f in build_reports(Path(a.results), cfg, out_dir=Path(a.out) if a.out else None):
+    out = None if not a.output_dir or str(a.output_dir) == "the run folder" else Path(a.output_dir)
+    for f in build_reports(Path(a.results), cfg, out_dir=out):
         print(f)
     return 0
 
@@ -296,31 +346,48 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="dsbench", description=__doc__.split(".")[0] + ". Dataset benchmarking for responsible, task-fit AI.")
     ap.add_argument("--version", action="version", version=f"dsbench {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("run", help="run the benchmark (and generate reports)")
+    fmt = lambda prog: argparse.HelpFormatter(prog, max_help_position=34, width=130)  # noqa: E731
+    p = sub.add_parser("run", help="run the benchmark (and generate reports)", formatter_class=fmt,
+                       epilog="Every option can also be set in YAML (see `dsbench init-config`); flags override YAML and -D overrides both. "
+                              "Options without a one-letter form can be set with -D <yaml.key>=<value>.")
     _add_data_args(p)
     _add_run_args(p)
     p.set_defaults(fn=cmd_run)
-    p = sub.add_parser("report", help="(re)generate executive summary / detailed report from results.json")
-    p.add_argument("results")
-    p.add_argument("--out")
-    p.add_argument("-c", "--config", help="YAML whose `report:` section overrides the stored one")
-    _add_run_args(p)
+    p = sub.add_parser("report", help="(re)generate executive summary / detailed report from results.json", formatter_class=fmt)
+    p.add_argument("results", help="path to a run's results.json")
+    opt(p, "-c", "--config", default="the run's stored config", help="YAML whose `report:` section overrides the stored one")
+    _add_run_args(p, for_report=True)
     p.set_defaults(fn=cmd_report)
-    p = sub.add_parser("inspect", help="load a dataset and show inferred roles / task")
+    p = sub.add_parser("inspect", help="load a dataset and show inferred roles / task", formatter_class=fmt)
     _add_data_args(p)
-    p.add_argument("--set", action="append", default=[])
+    opt(p, "-D", "--set", None, action="append", metavar="KEY=VALUE", default=None, help="dotted override of any config key")
     p.set_defaults(fn=cmd_inspect)
-    p = sub.add_parser("list-metrics", help="list all registered metrics")
-    p.add_argument("--markdown", action="store_true")
+    p = sub.add_parser("list-metrics", help="list all registered metrics", formatter_class=fmt)
+    opt(p, "-k", "--markdown", None, action="store_true", help="print a markdown table")
     p.set_defaults(fn=cmd_list)
-    p = sub.add_parser("init-config", help="write the full default YAML configuration")
-    p.add_argument("-o", "--output")
+    p = sub.add_parser("init-config", help="write the full default YAML configuration", formatter_class=fmt)
+    opt(p, "-o", "--output", None, default="stdout", help="file to write")
     p.set_defaults(fn=cmd_init)
-    p = sub.add_parser("prefetch", help="download all configured models for offline use")
-    p.add_argument("-c", "--config")
-    p.add_argument("--set", action="append", default=[])
+    p = sub.add_parser("prefetch", help="download all configured models for offline use", formatter_class=fmt)
+    opt(p, "-c", "--config", default="built-in defaults", help="YAML configuration whose models to download")
+    opt(p, "-D", "--set", None, action="append", metavar="KEY=VALUE", default=None, help="dotted override of any config key")
     p.set_defaults(fn=cmd_prefetch)
     p = sub.add_parser("env", help="show GPU / driver / CUDA / library status")
     p.set_defaults(fn=cmd_env)
     a = ap.parse_args(argv)
-    return a.fn(a)
+    from .runner import RunAborted
+    from .runstate import ResumeNotPossible, RunConfigMismatch
+    try:
+        return a.fn(a)
+    except RunConfigMismatch as e:
+        print(f"\n✗ {e}", file=sys.stderr)
+        return 3
+    except ResumeNotPossible as e:
+        print(f"\n✗ Cannot resume: {e}", file=sys.stderr)
+        return 4
+    except RunAborted as e:
+        print(f"\n✗ {e}", file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        print("\n✗ Interrupted.", file=sys.stderr)
+        return 130

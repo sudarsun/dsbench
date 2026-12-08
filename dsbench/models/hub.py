@@ -51,6 +51,12 @@ class ModelHub:
                 log.info("Loading %s model: %s", key, model_id)
                 obj = loader(model_id)
             except Exception as e:  # noqa: BLE001
+                from ..gpu import GPUOutOfMemory, is_oom
+                if is_oom(e):
+                    # not a permanent failure: free everything else and let the metric-level OOM handler retry
+                    self._models.clear()
+                    self.gpu.free()
+                    raise GPUOutOfMemory(f"loading {model_id} ran out of memory: {str(e)[:160]}") from e
                 msg = f"{model_id}: {type(e).__name__}: {str(e)[:300]}"
                 self.failed[key] = msg
                 log.warning("Model unavailable (%s) -> fallback. %s", key, msg)
@@ -58,12 +64,27 @@ class ModelHub:
             self._models[key] = obj
             return obj
 
-    def release(self, key: str | None = None):
+    def release(self, key: str | None = None, keep_cpu: bool = False):
+        """Drop model references (GPU weights are freed) and empty the CUDA cache + host heap immediately."""
         with self._lock:
             keys = [key] if key else list(self._models)
             for k in keys:
-                self._models.pop(k, None)
+                if keep_cpu and k.startswith("tokenizer:"):
+                    continue
+                obj = self._models.pop(k, None)
+                if obj is not None:
+                    for part in (obj if isinstance(obj, tuple) else (obj,)):
+                        if hasattr(part, "to") and hasattr(part, "parameters"):
+                            try:
+                                part.to("meta")  # drop weights even if a stray reference survives
+                            except Exception:
+                                pass
+                    del obj
         self.gpu.free()
+
+    @property
+    def loaded(self) -> list[str]:
+        return list(self._models)
 
     @property
     def _trc(self):
@@ -86,7 +107,7 @@ class ModelHub:
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
         tok = AutoTokenizer.from_pretrained(mid, trust_remote_code=self._trc)
         # transformers picks SDPA / flash kernels automatically where the architecture supports them
-        m = AutoModelForSequenceClassification.from_pretrained(mid, trust_remote_code=self._trc)
+        m = AutoModelForSequenceClassification.from_pretrained(mid, dtype=self.gpu.dtype, trust_remote_code=self._trc)
         return tok, self._place(m)
 
     # ----------------------------------------------------------------- generic text classifier
@@ -121,7 +142,7 @@ class ModelHub:
     def _embed_loader(self, mid):
         from transformers import AutoModel, AutoTokenizer
         tok = AutoTokenizer.from_pretrained(mid, trust_remote_code=self._trc)
-        m = AutoModel.from_pretrained(mid, trust_remote_code=self._trc)
+        m = AutoModel.from_pretrained(mid, dtype=self.gpu.dtype, trust_remote_code=self._trc)
         return tok, self._place(m)
 
     def embed_texts(self, texts: list[str], max_len: int | None = None) -> np.ndarray:
@@ -201,7 +222,7 @@ class ModelHub:
         if tok.pad_token is None:
             tok.pad_token = tok.eos_token
         tok.padding_side = "right"
-        m = AutoModelForCausalLM.from_pretrained(mid, trust_remote_code=self._trc, torch_dtype=self.gpu.dtype,
+        m = AutoModelForCausalLM.from_pretrained(mid, trust_remote_code=self._trc, dtype=self.gpu.dtype,
                                                  attn_implementation="sdpa")
         return tok, self._place(m)
 
@@ -243,7 +264,7 @@ class ModelHub:
 
         def loader(mid):
             tok = AutoTokenizer.from_pretrained(mid, trust_remote_code=self._trc)
-            return tok, self._place(AutoModelForTokenClassification.from_pretrained(mid, trust_remote_code=self._trc))
+            return tok, self._place(AutoModelForTokenClassification.from_pretrained(mid, dtype=self.gpu.dtype, trust_remote_code=self._trc))
 
         tok, model = self._load("ner", self.cfg.models.ner, loader)
         per_ids = [i for i, l in model.config.id2label.items() if "PER" in l.upper()]
@@ -266,7 +287,7 @@ class ModelHub:
     # ----------------------------------------------------------------- CLIP
     def _clip_loader(self, mid):
         from transformers import CLIPModel, CLIPProcessor
-        return CLIPProcessor.from_pretrained(mid), self._place(CLIPModel.from_pretrained(mid))
+        return CLIPProcessor.from_pretrained(mid), self._place(CLIPModel.from_pretrained(mid, dtype=self.gpu.dtype))
 
     def clip_image_embeddings(self, images: list, open_fn) -> tuple[np.ndarray, np.ndarray]:
         """Returns (embeddings [n, d] L2-normalised, ok_mask [n])."""
@@ -327,7 +348,7 @@ class ModelHub:
 
         def loader(mid):
             return AutoImageProcessor.from_pretrained(mid), self._place(
-                AutoModelForImageClassification.from_pretrained(mid, trust_remote_code=self._trc))
+                AutoModelForImageClassification.from_pretrained(mid, dtype=self.gpu.dtype, trust_remote_code=self._trc))
 
         proc, model = self._load(key, getattr(self.cfg.models, key), loader)
         labels = [model.config.id2label[i] for i in range(model.config.num_labels)]
@@ -368,7 +389,7 @@ class ModelHub:
             tok.padding_side = "left"
             if tok.pad_token is None:
                 tok.pad_token = tok.eos_token
-            m = AutoModelForCausalLM.from_pretrained(mid, torch_dtype=self.gpu.dtype, trust_remote_code=self._trc)
+            m = AutoModelForCausalLM.from_pretrained(mid, dtype=self.gpu.dtype, trust_remote_code=self._trc)
             return tok, self._place(m)
 
         tok, model = self._load("safety_guard", self.cfg.models.safety_guard, loader)
@@ -404,7 +425,7 @@ class ModelHub:
 
         def loader(mid):
             return AutoProcessor.from_pretrained(mid), self._place(
-                AutoModelForSpeechSeq2Seq.from_pretrained(mid, torch_dtype=self.gpu.dtype, trust_remote_code=self._trc))
+                AutoModelForSpeechSeq2Seq.from_pretrained(mid, dtype=self.gpu.dtype, trust_remote_code=self._trc))
 
         proc, model = self._load("asr", self.cfg.models.asr, loader)
 

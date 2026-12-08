@@ -97,6 +97,78 @@ class LLMClient:
         self.usage = {"calls": 0, "cached": 0, "input_tokens": 0, "output_tokens": 0, "errors": 0}
         self._ulock = threading.Lock()
 
+    # ------------------------------------------------------------------ local model lifecycle (Ollama / LM Studio)
+    @property
+    def _server_root(self) -> str:
+        b = self.base
+        return b[:-3] if b.endswith("/v1") else b
+
+    def _loaded_instances(self) -> set[str] | None:
+        """Model instances currently resident in the local server (None if it cannot be determined)."""
+        try:
+            if self.provider == "ollama":
+                j = self.http.get(f"{self._server_root}/api/ps", timeout=10).json()
+                return {m.get("name") or m.get("model") for m in j.get("models", [])}
+            if self.provider == "lmstudio":
+                h = {"Authorization": f"Bearer {self.key}"} if self.key else {}
+                r = self.http.get(f"{self._server_root}/api/v1/models", headers=h, timeout=10)
+                if r.status_code == 200:
+                    out = set()
+                    for m in r.json().get("models", []):
+                        for inst in m.get("loaded_instances") or []:
+                            out.add(inst.get("id") if isinstance(inst, dict) else str(inst))
+                    return out
+                r = self.http.get(f"{self._server_root}/api/v0/models", headers=h, timeout=10)  # LM Studio < 0.4
+                return {m["id"] for m in r.json().get("data", []) if m.get("state") == "loaded"}
+        except Exception as e:  # noqa: BLE001
+            log.debug("cannot list loaded models on %s: %s", self.provider, e)
+        return None
+
+    def _matches(self, inst: str) -> bool:
+        a, b = (inst or "").lower(), self.model.lower()
+        strip = lambda s: s[:-7] if s.endswith(":latest") else s  # noqa: E731
+        return strip(a) == strip(b) or strip(a).split(":")[0] == strip(b) or a.startswith(b + ":")
+
+    def snapshot_loaded(self):
+        """Call before first use: remember whether the model was already loaded by someone else."""
+        self.preloaded = self._loaded_instances()
+        self.was_loaded = bool(self.preloaded and any(self._matches(i) for i in self.preloaded))
+        if self.provider in ("ollama", "lmstudio"):
+            log.info("%s model %s was %s before this run", self.provider, self.model, "already loaded" if self.was_loaded else "NOT loaded")
+
+    def release(self):
+        """Unload the model from Ollama / LM Studio if (and only if) this tool caused it to be loaded."""
+        if self.provider not in ("ollama", "lmstudio") or getattr(self, "_released", False):
+            return
+        self._released = True
+        if not self.c.get("unload_after", True):
+            return
+        if getattr(self, "preloaded", None) is None or self.was_loaded:
+            if getattr(self, "preloaded", None) is None:
+                log.info("Loaded-model state unknown for %s; leaving %s loaded", self.provider, self.model)
+            return
+        try:
+            if self.provider == "ollama":
+                now = self._loaded_instances()
+                if now is not None and not any(self._matches(i) for i in now):
+                    return   # not resident (e.g. all answers came from the cache) - an unload call could trigger a load
+                self.http.post(f"{self._server_root}/api/generate", json={"model": self.model, "keep_alive": 0}, timeout=60)
+                log.info("Unloaded Ollama model %s", self.model)
+                return
+            now = self._loaded_instances() or set()
+            ours = [i for i in now if i not in self.preloaded and self._matches(i)] or [i for i in now if i not in self.preloaded]
+            h = {"Authorization": f"Bearer {self.key}"} if self.key else {}
+            for inst in ours:
+                r = self.http.post(f"{self._server_root}/api/v1/models/unload", json={"instance_id": inst}, headers=h, timeout=60)
+                if r.status_code >= 400:
+                    import shutil
+                    import subprocess
+                    if shutil.which("lms"):
+                        subprocess.run(["lms", "unload", inst], check=False, capture_output=True, timeout=60)
+                log.info("Unloaded LM Studio instance %s", inst)
+        except Exception as e:  # noqa: BLE001
+            log.warning("Could not unload %s model %s: %s", self.provider, self.model, e)
+
     def describe(self) -> str:
         return f"{self.provider}:{self.model}"
 
@@ -188,7 +260,10 @@ class LLMClient:
     def _lmstudio(self, system, user, json_mode):
         # LM Studio's OpenAI-compatible server; json_object response_format is not universally supported
         h = {"Authorization": f"Bearer {self.key}"} if self.key else {}
-        return self._post_openai(f"{self.base}/chat/completions", self._openai_body(system, user, json_mode, allow_json_format=False), h)
+        body = self._openai_body(system, user, json_mode, allow_json_format=False)
+        if not getattr(self, "was_loaded", True):
+            body["ttl"] = int(self.c.get("idle_ttl_s", 600))  # JIT-loaded model auto-evicts even if this process dies
+        return self._post_openai(f"{self.base}/chat/completions", body, h)
 
     def _azure_openai(self, system, user, json_mode):
         url = f"{self.base}/openai/deployments/{self.model}/chat/completions?api-version={self.c.get('api_version', '2024-10-21')}"
@@ -231,6 +306,8 @@ class LLMClient:
                             "num_ctx": int(self.c.get("num_ctx", 8192))}}
         if json_mode:
             body["format"] = "json"
+        if not getattr(self, "was_loaded", True):
+            body["keep_alive"] = f"{int(self.c.get('idle_ttl_s', 600))}s"
         r = self.http.post(f"{self.base}/api/chat", json=body)
         r.raise_for_status()
         j = r.json()
@@ -250,7 +327,9 @@ def make_client(conf, cache_dir=None) -> LLMClient | None:
     if not conf or not conf.get("enabled"):
         return None
     try:
-        return LLMClient(conf, cache_dir)
+        c = LLMClient(conf, cache_dir)
+        c.snapshot_loaded()
+        return c
     except LLMError as e:
         log.warning("LLM disabled: %s", e)
         return None

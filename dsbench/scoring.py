@@ -73,7 +73,8 @@ def aggregate(results: list[dict], cfg) -> dict:
     ranked = sorted(dim_scores.values(), key=lambda x: x["score"])
     coverage = {"metrics_run": sum(1 for r in results if r["status"] == "ok"),
                 "metrics_skipped": sum(1 for r in results if r["status"] == "skipped"),
-                "metrics_failed": sum(1 for r in results if r["status"] == "error"),
+                "metrics_failed": sum(1 for r in results if r["status"] in ("error", "oom")),
+                "metrics_oom": sum(1 for r in results if r["status"] == "oom"),
                 "rai_dimensions_assessed": sum(1 for d in PILLARS["responsible_ai"] if d in dim_scores),
                 "rai_dimensions_total": len(PILLARS["responsible_ai"])}
     return {"overall": None if overall is None else round(overall, 1), "grade": grade(overall), "verdict": verdict,

@@ -121,6 +121,10 @@ def template_narrative(res: dict) -> dict:
     cov = s["coverage"]
     if cov["rai_dimensions_assessed"] < cov["rai_dimensions_total"]:
         risks.append(f"Only {cov['rai_dimensions_assessed']} of {cov['rai_dimensions_total']} responsible-AI dimensions could be assessed; enable the LLM judge or supply metadata for fuller coverage.")
+    inc = (res.get("run") or {}).get("incomplete_metrics") or []
+    if inc:
+        risks.insert(0, f"{len(inc)} metric(s) did not finish ({', '.join(inc[:4])}); scores exclude them. "
+                        f"Re-run with --resume to complete the benchmark.")
     judge_only = [DIM_LABEL.get(d, d) for d, v in dims.items() if v.get("judge_only")]
     if judge_only:
         risks.append("Assessed only by LLM judge (subjective): " + ", ".join(judge_only) + ".")
@@ -173,6 +177,8 @@ def llm_narrative(res: dict, cfg) -> dict:
     except Exception as e:  # noqa: BLE001
         log.warning("LLM narrative failed (%s); using templates", e)
         return base
+    finally:
+        client.release()   # unload the Ollama / LM Studio model if dsbench loaded it
     out = dict(base)
     for k in ("headline", "executive_summary"):
         if isinstance(js.get(k), str) and js[k].strip():

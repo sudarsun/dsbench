@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from .base import Metric, Skip, entropy_norm, lin, register, wmean
+from ..gpu import oom_guard
 from .lexicons import REFUSALS, tokenize
 from .proxy import oof_proba, proxy_features, tabular_matrix
 
@@ -63,14 +64,16 @@ class ClassificationFitness(Metric):
                 curve.append({"train_fraction": frac, "macro_f1": round(f1_score(yv[te], m.predict(Xv[te]), average="macro"), 4)})
             if len(curve) >= 2:
                 vals["learning_curve_gain_last_doubling"] = curve[-1]["macro_f1"] - curve[-2]["macro_f1"]
-        except Exception:  # noqa: BLE001
+        except Exception as _oom_e:  # noqa: BLE001
+            oom_guard(_oom_e)
             pass
         try:
             from sklearn.metrics import silhouette_score
             n = min(3000, len(yv))
             sel = np.random.default_rng(0).choice(len(yv), n, replace=False)
             vals["silhouette"] = float(silhouette_score(Xv[sel], yv[sel], metric="cosine"))
-        except Exception:  # noqa: BLE001
+        except Exception as _oom_e:  # noqa: BLE001
+            oom_guard(_oom_e)
             pass
         score = wmean([(lin(lift, 0.45, 0.0), 2.0), (lin(math.log10(max(1, vc.min())), 2.5, 0.7), 1.0),
                        (lin(vals.get("learning_curve_gain_last_doubling", 0.0), 0.0, 0.15), 0.3)])
@@ -174,7 +177,8 @@ class LLMFinetuneFitness(Metric):
             vals["tokenizer"] = getattr(tok, "name_or_path", "")
             vals["tokenizer_fertility"] = float((ntok / words).mean())
             parts.append((lin(vals["tokenizer_fertility"], 1.6, 4.0), 0.7))
-        except Exception:  # noqa: BLE001
+        except Exception as _oom_e:  # noqa: BLE001
+            oom_guard(_oom_e)
             ntok = np.array([int(len(x.split()) * 1.4) for x in full])
             vals["tokenizer"] = "approx(words*1.4)"
         trunc = float((ntok > max_len).mean())
@@ -228,7 +232,8 @@ class PretrainingFitness(Metric):
             nt = np.array([len(x) for x in tok(sample)["input_ids"]])
             vals["tokenizer_fertility"] = float((nt / np.maximum(1, words)).mean())
             vals["est_total_tokens"] = int(nt.mean() * ctx.ds.meta.get("total_rows", len(texts)) or len(texts))
-        except Exception:  # noqa: BLE001
+        except Exception as _oom_e:  # noqa: BLE001
+            oom_guard(_oom_e)
             vals["est_total_tokens"] = int(words.mean() * 1.4 * (ctx.ds.meta.get("total_rows") or len(texts)))
         dup = pd.Series([t.strip().lower() for t in sample]).duplicated().mean()
         score = wmean([(100 * pass_rate, 2.0), (lin(dup, 0, 0.2), 1.0), (lin(math.log10(max(1, vals["est_total_tokens"])), 8, 5), 0.5),

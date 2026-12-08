@@ -10,6 +10,8 @@ from typing import Any, Callable
 
 import numpy as np
 
+from ..gpu import oom_guard
+
 log = logging.getLogger("dsbench.metrics")
 
 PILLARS = {
@@ -104,25 +106,71 @@ class Metric:
                             method=kw.pop("method", self.method), description=self.description, **kw)
 
     def run(self, ctx) -> MetricResult:
+        """Compute with graceful failure handling.
+
+        * Skip  -> status 'skipped' (not applicable)
+        * OOM   -> free GPU/host memory, halve batch sizes, retry (gpu.oom_retries times); if it still does not
+                   fit -> status 'oom' with remediation hints, the run continues and `--resume` can retry it later
+        * other -> status 'error' (or re-raise with run.fail_fast)
+        """
+        from ..gpu import is_oom
         t0 = time.perf_counter()
         ok, why = self.applicable(ctx)
         if not ok:
             return self.result(status="skipped", notes=why)
-        try:
-            with ctx.timer.span(self.id, category=f"metric:{self.lane}"):
-                r = self.compute(ctx)
-        except Skip as s:
-            r = self.result(status="skipped", notes=str(s))
-        except Exception as e:  # noqa: BLE001
-            log.error("Metric %s failed: %s", self.id, e)
-            log.debug(traceback.format_exc())
-            if ctx.cfg.run.fail_fast:
-                raise
-            r = self.result(status="error", notes=f"{type(e).__name__}: {e}")
+        attempts = 1 + max(0, int(ctx.cfg.gpu.get("oom_retries", 1)))
+        r = None
+        for attempt in range(attempts):
+            name = self.id if attempt == 0 else f"{self.id}#oom-retry{attempt}"
+            try:
+                with ctx.timer.span(name, category=f"metric:{self.lane_for(ctx)}"):
+                    _inject_fault(self.id)
+                    r = self.compute(ctx)
+                if attempt:
+                    r.notes = (r.notes + " " if r.notes else "") + f"Succeeded after {attempt} OOM retr{'y' if attempt == 1 else 'ies'} with smaller batches."
+                break
+            except Skip as s:
+                r = self.result(status="skipped", notes=str(s))
+                break
+            except Exception as e:  # noqa: BLE001  (MemoryError is an Exception too)
+                if is_oom(e):
+                    log.warning("Out of memory in %s (attempt %d/%d) - releasing memory and retrying with smaller batches",
+                                self.id, attempt + 1, attempts)
+                    ctx.recover_from_oom()
+                    if attempt + 1 < attempts:
+                        continue
+                    r = self.result(status="oom", notes=(
+                        f"Out of memory after {attempts} attempt(s): {str(e)[:160]}. Retry only this part with "
+                        f"`dsbench run --resume <run-dir>` plus e.g. `-b encoder_large=16`, `-D gpu.memory_fraction=0.98`, "
+                        f"a smaller model, or by stopping other GPU processes (e.g. a local judge)."))
+                    break
+                log.error("Metric %s failed: %s", self.id, e)
+                log.debug(traceback.format_exc())
+                if ctx.cfg.run.fail_fast:
+                    raise
+                r = self.result(status="error", notes=f"{type(e).__name__}: {e}")
+                break
         r.seconds = round(time.perf_counter() - t0, 4)
         if r.score is not None:
             r.score = float(np.clip(r.score, 0, 100))
         return r
+
+
+def _inject_fault(metric_id: str):
+    """TEST HOOK ONLY: DSBENCH_INJECT_FAULT="metric.id=oom,other.id=abort,x=error" simulates failures."""
+    import os
+    spec = os.environ.get("DSBENCH_INJECT_FAULT")
+    if not spec:
+        return
+    for item in spec.split(","):
+        mid, _, kind = item.partition("=")
+        if mid.strip() == metric_id:
+            from ..gpu import GPUOutOfMemory
+            if kind == "oom":
+                raise GPUOutOfMemory("CUDA out of memory (injected for testing)")
+            if kind == "abort":
+                raise KeyboardInterrupt("injected abort")
+            raise RuntimeError("injected error")
 
 
 REGISTRY: list[type[Metric]] = []
@@ -179,6 +227,18 @@ class BenchContext:
         self.rng = np.random.default_rng(cfg.run.seed)
         self.notes: list[str] = []
 
+    def recover_from_oom(self):
+        """Free every model and GPU-resident cache, shrink batch sizes, return memory to the OS."""
+        self.hub.release()
+        self.gpu.shrink_after_oom()
+        self.gpu.free()
+
+    def evict(self, keys):
+        with self._glock:
+            for k in keys:
+                if self._cache.pop(k, None) is not None:
+                    log.debug("released shared artefact %s", k)
+
     def params(self, metric_id: str) -> dict:
         return dict((self.cfg.metrics.params or {}).get(metric_id, {}) or {})
 
@@ -206,6 +266,7 @@ class BenchContext:
             try:
                 return self.hub.embed_texts(texts), self.cfg.models.embedding
             except Exception as e:  # noqa: BLE001
+                oom_guard(e)
                 if not self.cfg.models.offline_fallbacks:
                     raise
                 log.info("Embedding fallback to TF-IDF+SVD (%s)", str(e)[:120])

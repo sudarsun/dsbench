@@ -142,6 +142,7 @@ dsbench is tuned for one large GPU:
 * **bf16 autocast** on all supported cards (Ampere, Ada, Hopper), TF32 matmuls, cuDNN autotuning, length-sorted batching (less padding), pinned memory and non-blocking copies.
 * **CPU prefetch:** tokenisation and image decoding for the next batches run on worker threads while the GPU computes.
 * **Three concurrent lanes:** the GPU lane (models), the CPU lane (statistics, MinHash, rules) and the judge lane (HTTP) run in parallel. Shared artefacts (embeddings, kNN graph, proxy-model predictions) are computed once and reused.
+* After **every** metric its models are unloaded, the CUDA cache is emptied and host memory is returned to the OS, so long runs don't accumulate memory. OOMs are retried with halved batches and never crash the run (see README, *Run folders, resume & OOM recovery*).
 * Optional `--compile` applies `torch.compile` to encoder models. `--batch-size encoder_large=1024` overrides a batch size.
 * NVML samples utilisation, memory, power and temperature every 0.5 s. The detailed report shows **per-subtask time, average/peak GPU utilisation and peak memory**.
 
@@ -158,3 +159,6 @@ To raise throughput further, raise `sampling.max_rows` (more work per model load
 | Model download 401/403 | Accept the model licence on Hugging Face and `hf auth login` |
 | `trust_remote_code` errors | Datasets/models with custom code need `--trust-remote-code true` (review the code first) |
 | Ollama / LM Studio unreachable | `curl localhost:11434/api/tags` / `curl localhost:1234/v1/models` |
+| A metric ends as `⚠ oom` | The run still completes. Free the GPU (e.g. stop a local judge) or shrink batches, then `dsbench run <same options> --resume <run-dir> -b encoder_large=16` to compute only the missing metrics |
+| `Refusing to resume … configuration changed` | You changed a setting that alters results (listed in the message). Drop `--resume` to start a separate run folder |
+| Run killed / machine rebooted mid-run | `dsbench run <same options> -U`; finished metrics are reused from `checkpoints/` |

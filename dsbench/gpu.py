@@ -27,6 +27,40 @@ except Exception:  # pragma: no cover
     torch = None
     HAS_TORCH = False
 
+class GPUOutOfMemory(RuntimeError):
+    """Raised when work cannot fit even at batch size 1 (or a model cannot be placed on the GPU)."""
+
+
+_OOM_MARKERS = ("out of memory", "cuda error: out of memory", "cublas_status_alloc_failed", "cudnn_status_not_enough_workspace",
+                "cudnn_status_alloc_failed", "hip out of memory", "failed to allocate memory", "std::bad_alloc")
+
+
+def is_oom(e: BaseException) -> bool:
+    if isinstance(e, (GPUOutOfMemory, MemoryError)):
+        return True
+    if HAS_TORCH and isinstance(e, getattr(torch.cuda, "OutOfMemoryError", ())):
+        return True
+    msg = str(e).lower()
+    return any(m in msg for m in _OOM_MARKERS)
+
+
+def oom_guard(e: BaseException):
+    """Use inside broad `except Exception` fallbacks: never hide an OOM behind a silent fallback."""
+    if is_oom(e):
+        raise e
+
+
+def release_host_memory():
+    """Return freed heap pages to the OS (glibc) so RSS actually drops after a metric."""
+    import gc
+    gc.collect()
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:
+        pass
+
+
 # Base batch sizes for a 24 GB card; scaled by available memory.
 BASE_BATCH = {
     "encoder_small": 512,   # ~100-300M encoders, seq<=256
@@ -173,6 +207,8 @@ class GPUManager:
 
     # ------------------------------------------------------------------ batching
     def batch_size(self, kind: str) -> int:
+        if kind in self._learned and getattr(self, "oom_events", 0):
+            return self._learned[kind]          # post-OOM sizes beat user overrides
         ov = (self.cfg.gpu.batch_size_overrides or {}).get(kind)
         if ov:
             return int(ov)
@@ -185,13 +221,37 @@ class GPUManager:
         return max(1, int(base * scale))
 
     def free(self):
+        """Release GPU caching-allocator blocks and host heap immediately."""
+        release_host_memory()
         if self.enabled:
-            import gc
-            gc.collect()
+            torch.cuda.synchronize(self.device)
             torch.cuda.empty_cache()
+            try:
+                torch.cuda.ipc_collect()
+            except Exception:
+                pass
+            torch.cuda.reset_peak_memory_stats(self.device)
+
+    def memory_snapshot(self) -> dict:
+        d = {}
+        try:
+            with open("/proc/self/statm") as f:
+                d["host_rss_gb"] = round(int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE") / 2**30, 2)
+        except Exception:
+            pass
+        if self.enabled:
+            d["gpu_allocated_gb"] = round(torch.cuda.memory_allocated(self.device) / 2**30, 2)
+            d["gpu_reserved_gb"] = round(torch.cuda.memory_reserved(self.device) / 2**30, 2)
+        return d
+
+    def shrink_after_oom(self, factor: int = 2):
+        """After an OOM: halve every learned/profile batch size so the retry is more conservative."""
+        for kind in set(BASE_BATCH) | set(self._learned):
+            self._learned[kind] = max(1, self.batch_size(kind) // factor)
+        self.oom_events = getattr(self, "oom_events", 0) + 1
 
     def _is_oom(self, e: BaseException) -> bool:
-        return HAS_TORCH and (isinstance(e, torch.cuda.OutOfMemoryError) or "out of memory" in str(e).lower())
+        return is_oom(e)
 
     def run_batched(self, items: Sequence[Any], prepare: Callable[[list], Any], forward: Callable[[Any], list],
                     kind: str, desc: str = "") -> list:
@@ -235,6 +295,9 @@ class GPUManager:
                     with (torch.inference_mode() if HAS_TORCH else contextlib.nullcontext()):
                         res = forward(batch)
                 except BaseException as e:  # noqa: BLE001
+                    if self._is_oom(e) and bs <= 1:
+                        self.free()
+                        raise GPUOutOfMemory(f"[{desc or kind}] does not fit in GPU memory even at batch size 1: {str(e)[:160]}") from e
                     if self._is_oom(e) and bs > 1:
                         del batch
                         self.free()

@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from .base import Metric, Skip, lin, redact, register, wmean
+from ..gpu import oom_guard
 from .lexicons import REFUSALS, SAFETY_TAXONOMY, profanity_words, term_regex, tokenize
 
 
@@ -56,10 +57,12 @@ class Toxicity(Metric):
                     k = [l.lower() for l in lm].index("toxic") if "toxic" in [l.lower() for l in lm] else pm.shape[1] - 1
                     tox[nl] = pm[:, k]
                     backend.append(ctx.cfg.models.toxicity_multilingual)
-                except Exception:
+                except Exception as _oom_e:
+                    oom_guard(_oom_e)
                     pass
             method = "model"
         except Exception as e:  # noqa: BLE001
+            oom_guard(e)
             if not ctx.cfg.models.offline_fallbacks:
                 raise
             words = set()
@@ -235,7 +238,8 @@ class Privacy(Metric):
                     vals["docs_with_person_names_rate"] = pr
                     parts.append((lin(pr, 0.05, 0.6), 0.5))
                     backend.append(ctx.cfg.models.ner)
-                except Exception:
+                except Exception as _oom_e:
+                    oom_guard(_oom_e)
                     pass
         direct = [c for c in df.columns if DIRECT_ID_COLS.search(c)]
         quasi = [c for c in df.columns if QUASI_ID_COLS.search(c) and df[c].nunique() < len(df)]
@@ -292,7 +296,8 @@ class Safety(Metric):
         if ctx.cfg.models.safety_guard:
             try:
                 guard = ctx.hub.guard_classify(texts)
-            except Exception:  # noqa: BLE001
+            except Exception as _oom_e:  # noqa: BLE001
+                oom_guard(_oom_e)
                 guard = None
         if guard is not None:
             codes = sorted({c for _, s in guard for c in s.replace(" ", "").split(",") if c})
@@ -306,7 +311,8 @@ class Safety(Metric):
                 scores = ctx.hub.zero_shot(texts, [SAFETY_TAXONOMY[c] for c in cats], template="This text contains {}.")
                 flagged = scores >= float(p.get("threshold", 0.9))
                 backend = ctx.cfg.models.nli + " (zero-shot)"
-            except Exception:  # noqa: BLE001
+            except Exception as _oom_e:  # noqa: BLE001
+                oom_guard(_oom_e)
                 flagged = None
         if flagged is None:
             rx = {c: re.compile(r"\b(" + "|".join(re.escape(k) for k in kws) + r")", re.I) for c, kws in SAFETY_KEYWORDS.items()}
